@@ -140,12 +140,15 @@
 
 		var extra = form.querySelector('.liste_titre_bydiv');
 		if (!extra || !extra.querySelector('.divsearchfield') || !extra.getClientRects().length) return;
+		// Dolibarr gives the top border and corners to the visible filter panel.
+		var list = form.querySelector('table.liste.listwithfilterbefore');
 		var filters = tool(tools, 'filters', labels[1]);
 		if (!extra.id) extra.id = 'formic-extra-filters';
 		filters.setAttribute('aria-controls', extra.id);
 		filters.setAttribute('aria-expanded', 'true');
 		function expand(show) {
 			extra.classList.toggle('formic-collapsed', !show);
+			if (list) list.classList.toggle('listwithfilterbefore', show);
 			filters.setAttribute('aria-expanded', String(show));
 		}
 		filters.addEventListener('click', function () { expand(filters.getAttribute('aria-expanded') !== 'true'); });

@@ -105,16 +105,28 @@ async function test(browser) {
 	const density = page.locator('.formic-density');
 	const filters = page.locator('.formic-filters');
 	const extra = page.locator('.liste_titre_bydiv').first();
+	const list = page.locator('table.liste').filter({has: rows});
+	const topEdge = locator => locator.evaluate(el => {
+		const style = getComputedStyle(el);
+		return [style.borderTopWidth, style.borderTopStyle, style.borderTopColor,
+			style.borderTopLeftRadius, style.borderTopRightRadius];
+	});
 	const rowHeight = () => rows.first().evaluate(row => row.offsetHeight);
 	const normal = await rowHeight();
 	await density.press('Space');
 	assert.equal(await density.getAttribute('aria-pressed'), 'true');
 	assert.ok(await rowHeight() < normal);
+	const filterEdge = await topEdge(extra);
+	const joinedEdge = await topEdge(list);
+	assert.equal(joinedEdge[0], '0px');
+	assert.notEqual(filterEdge[0], '0px');
 	await filters.press('Enter');
 	assert.equal(await extra.isVisible(), false);
 	assert.equal(await filters.getAttribute('aria-expanded'), 'false');
+	assert.deepEqual(await topEdge(list), filterEdge);
 	await filters.click();
 	assert.ok(await extra.isVisible());
+	assert.deepEqual(await topEdge(list), joinedEdge);
 	await go('/commande/list.php');
 	assert.equal(await density.getAttribute('aria-pressed'), 'true');
 	await density.click();
