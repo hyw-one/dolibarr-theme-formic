@@ -22,25 +22,23 @@ test_url="${FORMIC_TEST_URL:-http://127.0.0.1:18090}"
 admin_login="${FORMIC_ADMIN_LOGIN:-admin}"
 admin_password="${FORMIC_ADMIN_PASSWORD:-admin}"
 
-for command_name in curl tar php mysql mysqladmin rsync; do
-	if ! command -v "${command_name}" >/dev/null 2>&1; then
-		echo "Missing required command: ${command_name}" >&2
-		exit 1
-	fi
-done
-
-mysql_root_args=(-u "${db_root_user}")
-if [[ -n "${db_root_password}" ]]; then
-	mysql_root_args+=("-p${db_root_password}")
-fi
-
-mysql_app_args=(-h "${db_host}" -P "${db_port}" -u "${db_user}" "-p${db_password}")
-
-if ! mysqladmin "${mysql_root_args[@]}" ping >/dev/null 2>&1; then
-	echo "MySQL is not running or the root credentials are invalid." >&2
-	echo "On Homebrew macOS, start it with: brew services start mysql" >&2
+umask 077
+if [[ ! "$db_name" =~ ^[a-zA-Z0-9_]+$ || ! "$db_user" =~ ^[a-zA-Z0-9_]+$ || ! "$db_port" =~ ^[0-9]+$ ]]; then
+	echo "Invalid test database identifier or port." >&2
 	exit 1
 fi
+if [[ "$db_host" == localhost ]]; then
+	echo "Use 127.0.0.1 so both clients use the requested TCP port." >&2
+	exit 1
+fi
+
+mysql_root() {
+	MYSQL_PWD="$db_root_password" mysql --protocol=TCP -h "$db_host" -P "$db_port" -u "$db_root_user" "$@"
+}
+
+mysql_app() {
+	MYSQL_PWD="$db_password" mysql --protocol=TCP -h "$db_host" -P "$db_port" -u "$db_user" "$db_name" "$@"
+}
 
 mkdir -p "${runtime_dir}" "${documents_dir}"
 
@@ -53,30 +51,27 @@ if [[ ! -d "${htdocs_dir}" ]]; then
 	tar -xzf "${archive_path}" -C "${runtime_dir}"
 fi
 
-"${repo_root}/dev/sync-test-theme.sh"
-
-database_exists="$(mysql "${mysql_root_args[@]}" -NBe "SELECT SCHEMA_NAME FROM INFORMATION_SCHEMA.SCHEMATA WHERE SCHEMA_NAME='${db_name}'")"
-if [[ -z "${database_exists}" ]]; then
-	echo "Creating test database and user..."
-	mysql "${mysql_root_args[@]}" -e "
-		CREATE DATABASE \`${db_name}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-		CREATE USER IF NOT EXISTS '${db_user}'@'localhost' IDENTIFIED BY '${db_password}';
-		CREATE USER IF NOT EXISTS '${db_user}'@'127.0.0.1' IDENTIFIED BY '${db_password}';
-		GRANT ALL PRIVILEGES ON \`${db_name}\`.* TO '${db_user}'@'localhost';
-		GRANT ALL PRIVILEGES ON \`${db_name}\`.* TO '${db_user}'@'127.0.0.1';
-		FLUSH PRIVILEGES;
-	"
-fi
-
 conf_file="${htdocs_dir}/conf/conf.php"
+marker="${dolibarr_dir}/.formic-test-id"
+configure="${FORMIC_RESET_SETTINGS:-0}"
 if [[ ! -s "${conf_file}" ]]; then
-	table_count="$(mysql "${mysql_app_args[@]}" -NBe "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='${db_name}'")"
-	if [[ "${table_count}" != "0" ]]; then
-		echo "The test database contains tables but Dolibarr has no configuration file." >&2
-		echo "Use a fresh FORMIC_DB_NAME or remove the incomplete test database first." >&2
+	table_count="$(mysql_root -NBe "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='$db_name'")"
+	if [[ -e "$marker" || "$table_count" != 0 ]]; then
+		echo "Refusing to install over an existing database or incomplete test environment." >&2
 		exit 1
 	fi
-
+	password_sql="$(printf '%s' "$db_password" | sed "s/'/''/g")"
+	# Database-level GRANT treats underscores as single-character wildcards.
+	grant_name="$(printf '%s' "$db_name" | sed 's/_/\\_/g')"
+	mysql_root <<SQL
+SET SESSION sql_mode='NO_BACKSLASH_ESCAPES';
+CREATE DATABASE IF NOT EXISTS \`$db_name\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER IF NOT EXISTS '$db_user'@'localhost' IDENTIFIED BY '$password_sql';
+CREATE USER IF NOT EXISTS '$db_user'@'127.0.0.1' IDENTIFIED BY '$password_sql';
+GRANT ALL PRIVILEGES ON \`$grant_name\`.* TO '$db_user'@'localhost';
+GRANT ALL PRIVILEGES ON \`$grant_name\`.* TO '$db_user'@'127.0.0.1';
+SQL
+	mysql_app -e 'SELECT 1' >/dev/null
 	touch "${conf_file}"
 
 	# Dolibarr 23.0.0 creates an unbounded index on a TEXT column. MySQL 9
@@ -94,14 +89,21 @@ if [[ ! -s "${conf_file}" ]]; then
 		php step5.php "" "" en_US set "${admin_login}" "${admin_password}" \
 			"${admin_password}" 1 > "${dolibarr_dir}/install-step5.html"
 	)
+	test -s "$conf_file"
+	test "$(mysql_app -NBe "SELECT COUNT(*) FROM llx_user WHERE admin=1 AND entity IN (0,1)")" -gt 0
+	test_id="$(php -r 'echo bin2hex(random_bytes(24));')"
+	mysql_app -e "CREATE TABLE formic_test_identity (id char(48) PRIMARY KEY); INSERT INTO formic_test_identity VALUES ('$test_id')"
+	printf '%s\n' "$test_id" > "$marker"
+	configure=1
 fi
 
-echo "Installing Formic settings and demo orders..."
+if [[ "$configure" == 1 ]]; then
+	php "${repo_root}/dev/seed-orders.php" "${htdocs_dir}" "${admin_login}" --configure
+fi
+# Reload module output directories and permissions after activation.
 php "${repo_root}/dev/seed-orders.php" "${htdocs_dir}" "${admin_login}"
-
-echo
+"${repo_root}/dev/sync-test-theme.sh"
 echo "Dolibarr test environment is ready."
 echo "URL:      ${test_url}"
 echo "Login:    ${admin_login}"
-echo "Password: ${admin_password}"
 echo "Start:    ./dev/start-test-env.sh"
