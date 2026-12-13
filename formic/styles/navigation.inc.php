@@ -186,6 +186,16 @@ body#mainbody #id-left .blockvmenulast {
 	}
 }
 
+body#mainbody #id-left {
+	--formic-menu-item-height: var(--formic-control-height-lg);
+}
+
+@media only screen and (min-width: <?php echo $formicMenuExpandedMinWidth; ?>px) and (pointer: fine) {
+	body#mainbody #id-left {
+		--formic-menu-item-height: var(--formic-control-height);
+	}
+}
+
 body#mainbody #id-left .vmenu_titre,
 body#mainbody #id-left .menu_titre {
 	background: transparent !important;
@@ -205,7 +215,7 @@ body#mainbody #id-left :is(.menu_titre, .vmenu_titre):not(:has(> a.vmenu)) {
 	line-height: 1.25 !important;
 	margin: 4px 8px 0 !important;
 	max-width: 100%;
-	min-height: var(--formic-control-height-lg);
+	min-height: var(--formic-menu-item-height);
 	padding: 4px 10px 4px 4px !important;
 	width: calc(100% - 16px) !important;
 }
@@ -273,7 +283,7 @@ body#mainbody #id-left .menu_contenu > a {
 	line-height: 1.25 !important;
 	margin: 0 8px !important;
 	max-width: 100%;
-	min-height: var(--formic-control-height-lg);
+	min-height: var(--formic-menu-item-height);
 	padding: 4px 10px !important;
 	transition: background-color var(--formic-motion) ease, color var(--formic-motion) ease;
 	width: calc(100% - 16px) !important;
