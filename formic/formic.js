@@ -1,609 +1,132 @@
 (function () {
 	'use strict';
 
-	var aceRefreshTimer = null;
-	var chartRefreshTimer = null;
-	var chartDefaultsState = null;
-	var chartInstanceState = typeof WeakMap === 'function' ? new WeakMap() : null;
-	var aceThemeState = typeof WeakMap === 'function' ? new WeakMap() : null;
+	var aceThemes = new WeakMap();
+	var originalArcs = new WeakMap();
+	var registeredChart;
+	var media = window.matchMedia('(prefers-color-scheme: dark)');
 
-	function parseRgb(color) {
-		var value = String(color || '').trim();
-		var match = value.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/i);
-		if (match) {
-			return [parseInt(match[1], 10), parseInt(match[2], 10), parseInt(match[3], 10)];
-		}
-
-		match = value.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
-		if (!match) {
-			return null;
-		}
-
-		var hex = match[1];
-		if (hex.length === 3) {
-			hex = hex.split('').map(function (part) {
-				return part + part;
-			}).join('');
-		}
-
-		return [
-			parseInt(hex.slice(0, 2), 16),
-			parseInt(hex.slice(2, 4), 16),
-			parseInt(hex.slice(4, 6), 16)
-		];
+	function darkMode() {
+		return getComputedStyle(document.documentElement).colorScheme === 'dark';
 	}
 
-	function luminance(rgb) {
-		if (!rgb) {
-			return 255;
-		}
-		return (rgb[0] * 0.299) + (rgb[1] * 0.587) + (rgb[2] * 0.114);
+	function pieLike(chart) {
+		return ['doughnut', 'pie', 'polarArea'].indexOf(chart.config.type) !== -1;
 	}
 
-	function cssVar(name, fallback) {
-		var value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-		return value || fallback;
+	function transparent(color) {
+		return typeof color === 'string' && /^(transparent|rgba\([^)]*,\s*0?\.?0+\s*\)|#[0-9a-f]{6}00)$/i.test(color);
 	}
 
-	function isTransparentColor(color) {
-		var value = String(color || '').replace(/\s+/g, '').toLowerCase();
-		return value === 'transparent' || value === 'rgba(0,0,0,0)' || value === 'rgba(0,0,0,.0)' || value === 'rgba(0,0,0,0.0)';
-	}
-
-	function promoteTransparentFills(backgroundColor, borderColor) {
-		if (!Array.isArray(backgroundColor) || !Array.isArray(borderColor)) {
-			return;
-		}
-
-		backgroundColor.forEach(function (color, index) {
-			var replacement = borderColor[index];
-			if (isTransparentColor(color) && replacement && !isTransparentColor(replacement)) {
-				backgroundColor[index] = replacement;
-			}
-		});
-	}
-
-	function cloneThemeValue(value) {
-		if (Array.isArray(value)) {
-			return value.map(cloneThemeValue);
-		}
-		return value;
-	}
-
-	function rememberProp(object, key) {
-		return {
-			exists: !!object && Object.prototype.hasOwnProperty.call(object, key),
-			value: object ? cloneThemeValue(object[key]) : undefined
-		};
-	}
-
-	function restoreProp(object, key, state) {
-		if (!object || !state) {
-			return;
-		}
-		if (state.exists) {
-			object[key] = cloneThemeValue(state.value);
-		} else {
-			delete object[key];
-		}
-	}
-
-	function requestChartUpdate(chart) {
-		if (!chart || typeof chart.update !== 'function') {
-			return;
-		}
-		try {
-			chart.update('none');
-		} catch (e) {
-			try {
-				chart.update();
-			} catch (ignore) {
-				// Retried on the next scheduled pass.
-			}
-		}
-	}
-
-	function currentColors() {
-		var pageBackground = cssVar('--colorbackbody', '#1d1e20');
-		var bodyBackground = document.body ? getComputedStyle(document.body).backgroundColor : pageBackground;
-		var graphBackground = cssVar('--dolgraphbg', pageBackground);
-		var textColor = cssVar('--colortext', '#dce0e5');
-		var dark = luminance(parseRgb(bodyBackground)) < 128 || luminance(parseRgb(pageBackground)) < 128;
-
-		return {
-			dark: dark,
-			graphStroke: graphBackground,
-			text: textColor
-		};
-	}
-
-	function eachChart(callback) {
-		if (!window.Chart) {
-			return;
-		}
-
-		// Chart.js's own scriptable-options resolver can throw (recursively,
-		// "Maximum call stack size exceeded") if a chart is still mid-way
-		// through its own initial-render animation when we touch its options;
-		// isolating each chart keeps one bad instance from aborting the rest,
-		// and a later retry (see scheduleChartTheme) picks it up once that
-		// chart's animation has settled.
-		function safeCallback(chart) {
-			try {
-				callback(chart);
-			} catch (e) {
-				// Swallow and retry on the next scheduled pass.
-			}
-		}
-
-		if (typeof window.Chart.getChart === 'function') {
-			document.querySelectorAll('canvas').forEach(function (canvas) {
-				var chart = window.Chart.getChart(canvas);
-				if (chart) {
-					safeCallback(chart);
-				}
+	// Chart.js 3 builds fresh legend items on update. Work on the rendered
+	// arcs and items only. Dataset values, resolvers and defaults stay intact.
+	var chartPlugin = {
+		id: 'formicArcColors',
+		beforeUpdate: function (chart) {
+			if (!pieLike(chart)) return;
+			chart.data.datasets.forEach(function (_, index) {
+				chart.getDatasetMeta(index).data.forEach(function (arc) {
+					var saved = originalArcs.get(arc);
+					if (saved && arc.options === saved.themed) arc.options = saved.original;
+					originalArcs.delete(arc);
+				});
 			});
-			return;
-		}
+		},
+		beforeDraw: function (chart) {
+			if (!pieLike(chart) || !darkMode()) return;
+			var style = getComputedStyle(document.documentElement);
+			var text = style.getPropertyValue('--formic-text').trim() || '#e6e6e6';
+			var stroke = style.getPropertyValue('--formic-surface').trim() || '#141414';
+			var outline = style.getPropertyValue('--formic-focus-outline').trim() || '#69b1ff';
 
-		if (window.Chart.instances) {
-			Object.keys(window.Chart.instances).forEach(function (key) {
-				var chart = window.Chart.instances[key];
-				if (chart) {
-					safeCallback(chart);
-				}
+			chart.data.datasets.forEach(function (_, index) {
+				chart.getDatasetMeta(index).data.forEach(function (arc) {
+					var options = arc.options;
+					if (!options) return;
+					// Dolibarr gives draft arcs an empty fill and a meaningful outline.
+					var hollow = transparent(options.backgroundColor);
+					var border = hollow ? outline : stroke;
+					var width = hollow ? 3 : 2;
+					if (options.borderColor === border && options.borderWidth === width) return;
+					var themed = Object.assign({}, options, {borderColor: border, borderWidth: width});
+					originalArcs.set(arc, {original: options, themed: themed});
+					arc.options = themed;
+				});
 			});
-		}
-	}
-
-	function isPieLike(chart) {
-		var type = chart && chart.config && chart.config.type;
-		return type === 'doughnut' || type === 'pie' || type === 'polarArea';
-	}
-
-	function captureChartDefaults() {
-		if (chartDefaultsState || !window.Chart || !window.Chart.defaults) {
-			return;
-		}
-
-		var defaults = window.Chart.defaults;
-		chartDefaultsState = {
-			color: rememberProp(defaults, 'color'),
-			globalDefaultFontColor: defaults.global ? rememberProp(defaults.global, 'defaultFontColor') : null,
-			arc: null,
-			datasets: {}
-		};
-
-		if (defaults.elements && defaults.elements.arc) {
-			chartDefaultsState.arc = {
-				borderColor: rememberProp(defaults.elements.arc, 'borderColor'),
-				hoverBorderColor: rememberProp(defaults.elements.arc, 'hoverBorderColor'),
-				borderWidth: rememberProp(defaults.elements.arc, 'borderWidth')
-			};
-		}
-
-		if (defaults.datasets) {
-			['doughnut', 'pie', 'polarArea'].forEach(function (type) {
-				var datasetDefaults = defaults.datasets[type];
-				chartDefaultsState.datasets[type] = {
-					exists: Object.prototype.hasOwnProperty.call(defaults.datasets, type),
-					borderColor: datasetDefaults ? rememberProp(datasetDefaults, 'borderColor') : null,
-					hoverBorderColor: datasetDefaults ? rememberProp(datasetDefaults, 'hoverBorderColor') : null,
-					borderWidth: datasetDefaults ? rememberProp(datasetDefaults, 'borderWidth') : null
-				};
-			});
-		}
-	}
-
-	function restoreChartDefaults() {
-		if (!chartDefaultsState || !window.Chart || !window.Chart.defaults) {
-			return;
-		}
-
-		var defaults = window.Chart.defaults;
-		restoreProp(defaults, 'color', chartDefaultsState.color);
-		if (defaults.global && chartDefaultsState.globalDefaultFontColor) {
-			restoreProp(defaults.global, 'defaultFontColor', chartDefaultsState.globalDefaultFontColor);
-		}
-
-		if (defaults.elements && defaults.elements.arc && chartDefaultsState.arc) {
-			restoreProp(defaults.elements.arc, 'borderColor', chartDefaultsState.arc.borderColor);
-			restoreProp(defaults.elements.arc, 'hoverBorderColor', chartDefaultsState.arc.hoverBorderColor);
-			restoreProp(defaults.elements.arc, 'borderWidth', chartDefaultsState.arc.borderWidth);
-		}
-
-		if (defaults.datasets) {
-			['doughnut', 'pie', 'polarArea'].forEach(function (type) {
-				var state = chartDefaultsState.datasets[type];
-				if (!state) {
-					return;
-				}
-				if (!state.exists) {
-					delete defaults.datasets[type];
-					return;
-				}
-				defaults.datasets[type] = defaults.datasets[type] || {};
-				restoreProp(defaults.datasets[type], 'borderColor', state.borderColor);
-				restoreProp(defaults.datasets[type], 'hoverBorderColor', state.hoverBorderColor);
-				restoreProp(defaults.datasets[type], 'borderWidth', state.borderWidth);
-			});
-		}
-
-		chartDefaultsState = null;
-	}
-
-	function captureChartInstance(chart) {
-		if (!chartInstanceState || !chart || chartInstanceState.has(chart)) {
-			return;
-		}
-
-		var state = {
-			options: null,
-			datasets: []
-		};
-		var options = chart.options;
-		if (options) {
-			var elements = options.elements;
-			var arc = elements && elements.arc;
-			state.options = {
-				hadElements: Object.prototype.hasOwnProperty.call(options, 'elements'),
-				hadArc: !!elements && Object.prototype.hasOwnProperty.call(elements, 'arc'),
-				arc: arc ? {
-					backgroundColor: rememberProp(arc, 'backgroundColor'),
-					borderColor: rememberProp(arc, 'borderColor'),
-					hoverBorderColor: rememberProp(arc, 'hoverBorderColor'),
-					borderWidth: rememberProp(arc, 'borderWidth')
-				} : null,
-				pluginLegendLabelsColor: options.plugins && options.plugins.legend && options.plugins.legend.labels ? rememberProp(options.plugins.legend.labels, 'color') : null,
-				legacyLegendLabelsFontColor: options.legend && options.legend.labels ? rememberProp(options.legend.labels, 'fontColor') : null
-			};
-		}
-
-		if (chart.data && Array.isArray(chart.data.datasets)) {
-			state.datasets = chart.data.datasets.map(function (dataset) {
-				return {
-					backgroundColor: rememberProp(dataset, 'backgroundColor'),
-					borderColor: rememberProp(dataset, 'borderColor'),
-					hoverBorderColor: rememberProp(dataset, 'hoverBorderColor'),
-					borderWidth: rememberProp(dataset, 'borderWidth')
-				};
-			});
-		}
-
-		chartInstanceState.set(chart, state);
-	}
-
-	function restoreChartInstance(chart) {
-		if (!chartInstanceState || !chart || !chartInstanceState.has(chart)) {
-			return;
-		}
-
-		var state = chartInstanceState.get(chart);
-		var options = chart.options;
-		if (options && state.options) {
-			if (options.elements && options.elements.arc && state.options.arc) {
-				restoreProp(options.elements.arc, 'backgroundColor', state.options.arc.backgroundColor);
-				restoreProp(options.elements.arc, 'borderColor', state.options.arc.borderColor);
-				restoreProp(options.elements.arc, 'hoverBorderColor', state.options.arc.hoverBorderColor);
-				restoreProp(options.elements.arc, 'borderWidth', state.options.arc.borderWidth);
-			}
-			if (options.elements && !state.options.hadArc) {
-				delete options.elements.arc;
-			}
-			if (!state.options.hadElements) {
-				delete options.elements;
-			}
-			if (options.plugins && options.plugins.legend && options.plugins.legend.labels && state.options.pluginLegendLabelsColor) {
-				restoreProp(options.plugins.legend.labels, 'color', state.options.pluginLegendLabelsColor);
-			}
-			if (options.legend && options.legend.labels && state.options.legacyLegendLabelsFontColor) {
-				restoreProp(options.legend.labels, 'fontColor', state.options.legacyLegendLabelsFontColor);
-			}
-		}
-
-		if (chart.data && Array.isArray(chart.data.datasets)) {
-			chart.data.datasets.forEach(function (dataset, index) {
-				var datasetState = state.datasets[index];
-				if (!datasetState) {
-					return;
-				}
-				restoreProp(dataset, 'backgroundColor', datasetState.backgroundColor);
-				restoreProp(dataset, 'borderColor', datasetState.borderColor);
-				restoreProp(dataset, 'hoverBorderColor', datasetState.hoverBorderColor);
-				restoreProp(dataset, 'borderWidth', datasetState.borderWidth);
-			});
-		}
-
-		chartInstanceState.delete(chart);
-		requestChartUpdate(chart);
-	}
-
-	function configureChartDefaults(colors) {
-		if (!window.Chart || !colors.dark) {
-			return;
-		}
-
-		if (!window.Chart.defaults) {
-			return;
-		}
-
-		captureChartDefaults();
-
-		// Each block below touches a separate part of Chart.js's defaults and
-		// can independently hit the same recursive resolver bug eachChart()
-		// guards against (see its comment). Isolate them so one failing
-		// assignment doesn't skip the others.
-		try {
-			if (window.Chart.defaults.elements && window.Chart.defaults.elements.arc) {
-				window.Chart.defaults.elements.arc.borderColor = colors.graphStroke;
-				window.Chart.defaults.elements.arc.hoverBorderColor = colors.graphStroke;
-				window.Chart.defaults.elements.arc.borderWidth = 2;
-			}
-		} catch (e) {
-			// Retried on the next scheduled pass.
-		}
-
-		try {
-			if (window.Chart.defaults.datasets) {
-				['doughnut', 'pie', 'polarArea'].forEach(function (type) {
-					window.Chart.defaults.datasets[type] = window.Chart.defaults.datasets[type] || {};
-					window.Chart.defaults.datasets[type].borderColor = colors.graphStroke;
-					window.Chart.defaults.datasets[type].hoverBorderColor = colors.graphStroke;
-					window.Chart.defaults.datasets[type].borderWidth = 2;
+			if (chart.legend && chart.legend.legendItems) {
+				chart.legend.legendItems.forEach(function (item) {
+					var hollow = transparent(item.fillStyle);
+					item.strokeStyle = hollow ? outline : stroke;
+					item.lineWidth = hollow ? 3 : 2;
+					item.fontColor = text;
 				});
 			}
-		} catch (e) {
-			// Retried on the next scheduled pass.
 		}
+	};
 
-		try {
-			if ('color' in window.Chart.defaults) {
-				window.Chart.defaults.color = colors.text;
-			}
-
-			if (window.Chart.defaults.global) {
-				window.Chart.defaults.global.defaultFontColor = colors.text;
-			}
-		} catch (e) {
-			// Retried on the next scheduled pass.
+	function refreshCharts() {
+		var Chart = window.Chart;
+		if (!Chart || typeof Chart.register !== 'function') return;
+		if (registeredChart !== Chart) {
+			Chart.register(chartPlugin);
+			registeredChart = Chart;
 		}
-	}
-
-	function patchChartConstructor() {
-		var colors = currentColors();
-		configureChartDefaults(colors);
-
-		if (!window.Chart || window.Chart.__formicDarkPatch) {
-			return;
-		}
-
-		var OriginalChart = window.Chart;
-		var PatchedChart = new Proxy(OriginalChart, {
-			construct: function (target, args) {
-				var chart = Reflect.construct(target, args);
-				applyChartInstance(chart);
-				return chart;
-			},
-			apply: function (target, thisArg, args) {
-				var chart = Reflect.apply(target, thisArg, args);
-				applyChartInstance(chart);
-				return chart;
-			}
-		});
-
-		try {
-			PatchedChart.__formicDarkPatch = true;
-			PatchedChart.__formicOriginal = OriginalChart;
-		} catch (e) {
-			// Some Chart.js builds expose read-only statics; the proxy still works.
-		}
-
-		window.Chart = PatchedChart;
-	}
-
-	function applyChartInstance(chart) {
-		var colors = currentColors();
-		if (!colors.dark || !isPieLike(chart)) {
-			return;
-		}
-
-		captureChartInstance(chart);
-
-		// See the comment on the chart.update() call below: any of these
-		// property writes can hit the same Chart.js recursive-resolver bug
-		// if the chart is still animating in, so each independent chunk of
-		// work is isolated rather than letting one failure skip the rest.
-		var arcBorderColor;
-		try {
-			if (chart.options) {
-				chart.options.elements = chart.options.elements || {};
-				chart.options.elements.arc = chart.options.elements.arc || {};
-				arcBorderColor = chart.options.elements.arc.borderColor;
-				promoteTransparentFills(chart.options.elements.arc.backgroundColor, arcBorderColor);
-				chart.options.elements.arc.borderColor = colors.graphStroke;
-				chart.options.elements.arc.hoverBorderColor = colors.graphStroke;
-				chart.options.elements.arc.borderWidth = 2;
-
-				if (chart.options.plugins && chart.options.plugins.legend && chart.options.plugins.legend.labels) {
-					chart.options.plugins.legend.labels.color = colors.text;
-				}
-
-				if (chart.options.legend && chart.options.legend.labels) {
-					chart.options.legend.labels.fontColor = colors.text;
-				}
-			}
-		} catch (e) {
-			// Retried on the next scheduled pass.
-		}
-
-		try {
-			if (chart.data && chart.data.datasets) {
-				chart.data.datasets.forEach(function (dataset) {
-					promoteTransparentFills(dataset.backgroundColor, dataset.borderColor || arcBorderColor);
-					dataset.borderColor = colors.graphStroke;
-					dataset.hoverBorderColor = colors.graphStroke;
-					dataset.borderWidth = 2;
-				});
-			}
-		} catch (e) {
-			// Retried on the next scheduled pass.
-		}
-
-		// Chart.js resolves scriptable/indexable options lazily, and forcing an
-		// update while the chart's own initial-render animation is still resolving
-		// the same option tree can recurse into "Maximum call stack size exceeded".
-		// The color values above are already written either way; a caught failure
-		// just skips this one repaint and the scheduled retry picks it up later.
-		requestChartUpdate(chart);
-	}
-
-	function applyChartTheme() {
-		var colors = currentColors();
-		patchChartConstructor();
-		configureChartDefaults(colors);
-
-		if (!colors.dark) {
-			restoreChartDefaults();
-			eachChart(function (chart) {
-				restoreChartInstance(chart);
-			});
-			return;
-		}
-
-		eachChart(function (chart) {
-			applyChartInstance(chart);
+		Object.keys(Chart.instances || {}).forEach(function (key) {
+			var chart = Chart.instances[key];
+			if (chart.canvas && pieLike(chart)) chart.update('none');
 		});
 	}
 
-	function safeApplyChartTheme() {
-		try {
-			applyChartTheme();
-		} catch (e) {
-			// Chart.js defaults can be proxied by older Dolibarr builds; do not block the rest of the theme script.
+	function applyAce(element) {
+		if (!element.isConnected || !window.ace || !element.env || !element.env.editor) return;
+		var editor = element.env.editor;
+		if (darkMode()) {
+			if (!aceThemes.has(editor)) aceThemes.set(editor, editor.getTheme());
+			if (editor.getTheme() !== 'ace/theme/one_dark') editor.setTheme('ace/theme/one_dark');
+			element.classList.add('formic-ace-dark');
+		} else if (aceThemes.has(editor)) {
+			editor.setTheme(aceThemes.get(editor));
+			aceThemes.delete(editor);
+			element.classList.remove('formic-ace-dark');
 		}
 	}
 
-	function scheduleChartTheme() {
-		clearTimeout(chartRefreshTimer);
-		chartRefreshTimer = setTimeout(safeApplyChartTheme, 0);
+	function refresh() {
+		refreshCharts();
+		document.querySelectorAll('.ace_editor').forEach(applyAce);
 	}
 
-	function applyAceTheme() {
-		var colors = currentColors();
-		var editors = document.querySelectorAll('.ace_editor');
-		if (!editors.length) {
-			return;
-		}
-
-		if (!window.ace || typeof window.ace.edit !== 'function') {
-			if (!colors.dark) {
-				editors.forEach(function (element) {
-					element.classList.remove('formic-ace-dark');
-				});
-			}
-			return;
-		}
-
-		if (!colors.dark) {
-			editors.forEach(function (element) {
-				if (!element.id) {
-					element.classList.remove('formic-ace-dark');
-					return;
-				}
-
-				try {
-					var editor = window.ace.edit(element.id);
-					if (aceThemeState && aceThemeState.has(element) && editor && typeof editor.setTheme === 'function') {
-						editor.setTheme(aceThemeState.get(element));
-						aceThemeState.delete(element);
-					}
-					element.classList.remove('formic-ace-dark');
-				} catch (e) {
-					// ACE may already be detached; removing the helper class is still safe.
-					element.classList.remove('formic-ace-dark');
-				}
-			});
-			return;
-		}
-
-		editors.forEach(function (element) {
-			if (!element.id) {
-				return;
-			}
-
-			try {
-				var editor = window.ace.edit(element.id);
-				if (aceThemeState && !aceThemeState.has(element) && editor && editor.getTheme) {
-					aceThemeState.set(element, editor.getTheme());
-				}
-				if (editor && typeof editor.setTheme === 'function' && editor.getTheme && editor.getTheme() !== 'ace/theme/one_dark') {
-					editor.setTheme('ace/theme/one_dark');
-				}
-				element.classList.add('formic-ace-dark');
-			} catch (e) {
-				// ACE may still be initializing; the scheduled retry will pick it up.
-			}
-		});
-	}
-
-	function scheduleAceTheme() {
-		clearTimeout(aceRefreshTimer);
-		aceRefreshTimer = setTimeout(applyAceTheme, 0);
-	}
-
-	function scheduleThemeRefresh() {
-		scheduleAceTheme();
-		scheduleChartTheme();
-	}
-
-	function centerActiveTopMenu() {
+	function ready() {
+		refresh();
 		var container = document.getElementById('tmenu_tooltip');
 		var active = container && container.querySelector('li.tmenusel');
-		if (!container || !active || container.scrollWidth <= container.clientWidth) {
-			return;
-		}
-		active.scrollIntoView({ block: 'nearest', inline: 'center' });
-	}
-
-	safeApplyChartTheme();
-	applyAceTheme();
-
-	if (document.readyState === 'loading') {
-		document.addEventListener('DOMContentLoaded', scheduleThemeRefresh);
-		document.addEventListener('DOMContentLoaded', centerActiveTopMenu);
-	} else {
-		scheduleThemeRefresh();
-		centerActiveTopMenu();
-	}
-
-	window.addEventListener('load', scheduleThemeRefresh);
-	setTimeout(scheduleAceTheme, 300);
-	setTimeout(scheduleAceTheme, 1000);
-
-	if (window.matchMedia) {
-		try {
-			var colorSchemeQuery = window.matchMedia('(prefers-color-scheme: dark)');
-			var colorSchemeListener = function () {
-				scheduleThemeRefresh();
-			};
-			if (typeof colorSchemeQuery.addEventListener === 'function') {
-				colorSchemeQuery.addEventListener('change', colorSchemeListener);
-			} else if (typeof colorSchemeQuery.addListener === 'function') {
-				colorSchemeQuery.addListener(colorSchemeListener);
-			}
-		} catch (e) {
-			// matchMedia can be disabled by embedded browsers.
+		if (active && container.scrollWidth > container.clientWidth) {
+			active.scrollIntoView({block: 'nearest', inline: 'nearest'});
 		}
 	}
+
+	// Register before Dolibarr constructs charts. The plugin handles later
+	// charts automatically, without scanning the document on every mutation.
+	if (window.Chart) refreshCharts();
+	if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready);
+	else ready();
+	if (media.addEventListener) media.addEventListener('change', refresh);
+	else media.addListener(refresh);
 
 	if (window.MutationObserver) {
-		new MutationObserver(function () {
-			if (document.querySelector('.ace_editor, canvas')) {
-				scheduleThemeRefresh();
-			}
-		}).observe(document.documentElement, {
-			childList: true,
-			subtree: true
-		});
+		new MutationObserver(function (records) {
+			var editors = new Set();
+			records.forEach(function (record) {
+				record.addedNodes.forEach(function (node) {
+					if (node.nodeType !== 1) return;
+					if (node.matches('.ace_editor')) editors.add(node);
+					if (node.matches('.ace_scroller') && node.parentElement) editors.add(node.parentElement);
+					if (node.childElementCount) node.querySelectorAll('.ace_editor').forEach(function (editor) {
+						editors.add(editor);
+					});
+				});
+			});
+			editors.forEach(applyAce);
+		}).observe(document.documentElement, {childList: true, subtree: true});
 	}
 }());

@@ -1374,7 +1374,7 @@ body#mainbody :is(.fa-plus-square)::before {
 	width: 18px !important;
 }
 
-#mainbody .pictomodule[class*="fa-"] {
+#mainbody .pictomodule[class*="fa-"]:not(.hidden, .hideobject, [hidden]) {
 	align-items: center;
 	display: inline-flex;
 	justify-content: center;
@@ -3344,10 +3344,14 @@ body#mainbody .ace_editor.ace-one-dark {
 }
 
 body#mainbody .ace_scroller,
-body#mainbody .ace_content,
-body#mainbody .ace_layer,
-body#mainbody .ace_text-layer {
+body#mainbody .ace_content {
 	background: var(--inputbackgroundcolor) !important;
+	color: var(--formic-text) !important;
+}
+
+/* ACE stacks cursor and marker layers over the text. Only the canvas needs a fill. */
+body#mainbody .ace_content > .ace_layer {
+	background: transparent !important;
 	color: var(--formic-text) !important;
 }
 
