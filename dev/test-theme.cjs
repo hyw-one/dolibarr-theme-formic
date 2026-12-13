@@ -212,6 +212,25 @@ async function test(browser) {
 	assert.ok((await page.locator('body').innerText()).includes('FORMIC-SUPPORT'));
 	console.log('Actions, clipboard and service access passed');
 
+	// Module overviews use plain table headings rather than dashboard widgets.
+	await go('/comm/index.php?mainmenu=commercial');
+	const orderBadges = page.locator('.liste_titre a[href*="/commande/list.php"] .badge');
+	const neutralDots = page.locator('.badge-dot:is(.badge-status0, .badge-status2, .badge-status5, .badge-status6, .badge-status9)');
+	const labels = await orderBadges.allTextContents();
+	assert.ok(labels.includes('...') && labels.some(label => /^\d+$/.test(label)));
+	for (const mode of ['light', 'dark']) {
+		await scheme(mode);
+		const light = mode === 'light';
+		await checkContrast(orderBadges, 2);
+		for (const badge of await orderBadges.all()) {
+			assert.equal(await badge.evaluate(el => getComputedStyle(el).backgroundColor),
+				light ? 'rgb(240, 240, 240)' : 'rgb(89, 89, 89)');
+		}
+		const edges = await neutralDots.evaluateAll(dots => dots.map(el => getComputedStyle(el).borderTopColor));
+		assert.ok(edges.length && edges.every(color => color === (light ? 'rgb(191, 191, 191)' : 'rgb(166, 166, 166)')));
+	}
+	console.log('Commercial overview counts, more links and status dots passed');
+
 	await scheme('light');
 	await go('/commande/index.php?mainmenu=commercial');
 	await page.waitForFunction(() => window.Chart?.getChart('canvas_idgraphstatus'));

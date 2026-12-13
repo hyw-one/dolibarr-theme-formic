@@ -20,6 +20,12 @@ body#mainbody .badge {
 	border-radius: var(--formic-radius-sm) !important;
 }
 
+/* Widget and module headings use the same plain badges for counts and more links. */
+body#mainbody :is(.liste_titre, .box_titre) .badge:not(.nochangebackground, [class*="badge-"]) {
+	background-color: var(--formic-heading-badge-bg);
+	color: var(--formic-heading-badge-text);
+}
+
 body#mainbody .badge-status,
 body#mainbody .badgeneutral,
 body#mainbody span.badgeneutral {
@@ -49,14 +55,6 @@ body#mainbody .badge-dot.badge-status {
 	padding: 0 !important;
 	vertical-align: middle;
 	width: 14px !important;
-}
-
-body#mainbody .badge-dot {
-	--formic-dot-color: var(--formic-muted);
-}
-
-body#mainbody .boxtable .badge-dot {
-	--formic-dot-color: var(--formic-widget-dot);
 }
 
 body#mainbody .badge-dot.badge-status0,

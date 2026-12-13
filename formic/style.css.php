@@ -530,9 +530,9 @@ foreach ($formicLightCssVariables as $formicCssName => $formicCssValue) {
 }
 ?>
 	--formic-topbar-divider: var(--formic-line-soft);
-	--formic-widget-dot: var(--formic-icon-muted);
-	--formic-widget-link-bg: var(--formic-line-soft);
-	--formic-widget-link-text: var(--formic-muted);
+	--formic-dot-color: var(--formic-icon-muted);
+	--formic-heading-badge-bg: var(--formic-line-soft);
+	--formic-heading-badge-text: var(--formic-muted);
 	--formic-stat-stripe: #e8e8e8;
 	--formic-control-height-sm: 24px;
 	--formic-control-height: 32px;
@@ -2468,9 +2468,9 @@ if (getDolGlobalInt('THEME_DARKMODEENABLED')) {
 :root {
 	color-scheme: dark;
 	--formic-topbar-divider: var(--formic-line);
-	--formic-widget-dot: var(--formic-muted);
-	--formic-widget-link-bg: <?php print $badgeSecondary; ?>;
-	--formic-widget-link-text: #fff;
+	--formic-dot-color: var(--formic-muted);
+	--formic-heading-badge-bg: <?php print $badgeSecondary; ?>;
+	--formic-heading-badge-text: #fff;
 	--formic-stat-stripe: var(--colorboxstatsborder);
 <?php
 foreach ($formicDarkCssVariables as $formicCssName => $formicCssValue) {
@@ -5157,12 +5157,7 @@ body#mainbody .boxtable .box_titre {
 	padding-inline: var(--formic-space-lg);
 }
 
-body#mainbody .box_titre a.paddingleft > .badge:not([class*="badge-"]) {
-	background-color: var(--formic-widget-link-bg);
-	color: var(--formic-widget-link-text);
-}
-
-body#mainbody .boxtable .tdwidgetstate .boxstats {
+body#mainbody :is(.boxstats, .boxstats130) {
 	border-left-color: var(--formic-stat-stripe);
 }
 
