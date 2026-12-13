@@ -51,21 +51,29 @@ body#mainbody .badge-dot.badge-status {
 	width: 14px !important;
 }
 
+body#mainbody .badge-dot {
+	--formic-dot-color: var(--formic-muted);
+}
+
+body#mainbody .boxtable .badge-dot {
+	--formic-dot-color: var(--formic-widget-dot);
+}
+
 body#mainbody .badge-dot.badge-status0,
 body#mainbody .badge-dot.badge-status5 {
 	background: transparent !important;
-	border: 2px dashed var(--formic-muted) !important;
+	border: 2px dashed var(--formic-dot-color) !important;
 }
 
 body#mainbody .badge-dot.badge-status2,
 body#mainbody .badge-dot.badge-status6 {
-	background: var(--formic-muted) !important;
-	border: 1px solid var(--formic-muted) !important;
+	background: var(--formic-dot-color) !important;
+	border: 1px solid var(--formic-dot-color) !important;
 }
 
 body#mainbody .badge-dot.badge-status9 {
-	background: linear-gradient(45deg, transparent 42%, var(--formic-muted) 42% 58%, transparent 58%) !important;
-	border: 2px solid var(--formic-muted) !important;
+	background: linear-gradient(45deg, transparent 42%, var(--formic-dot-color) 42% 58%, transparent 58%) !important;
+	border: 2px solid var(--formic-dot-color) !important;
 }
 
 body#mainbody .badge-dot.badge-status1,

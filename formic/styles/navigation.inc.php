@@ -5,7 +5,7 @@ if (!defined('ISLOADEDBYSTEELSHEET')) {
 ?>
 body#mainbody #id-top {
 	background: var(--colorbackhmenu1) !important;
-	border-bottom: 1px solid var(--formic-line) !important;
+	border-bottom: 1px solid var(--formic-topbar-divider) !important;
 	box-shadow: 0 1px 0 rgba(0, 0, 0, 0.02) !important;
 }
 

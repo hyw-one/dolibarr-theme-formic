@@ -499,6 +499,10 @@ $formicLightCssVariables = formic_build_css_variables($formicLight, array(
 	'tooltip_bg' => $toolTipBgColor,
 	'tooltip_text' => $toolTipFontColor,
 ));
+// Lighten the default sidebar without changing the login or workspace shell.
+if ($formicLight['shell'] === '#f5f5f5' && !getDolGlobalString('THEME_FORMIC_SHELL')) {
+	$formicLightCssVariables['--colorbackvmenu1'] = '#fafafa';
+}
 $formicDarkCssVariables = formic_build_css_variables($formicDark, array(
 	'text_back_hmenu' => $formicDark['text'],
 	'text_back_vmenu' => $formicDark['text'],
@@ -525,6 +529,11 @@ foreach ($formicLightCssVariables as $formicCssName => $formicCssValue) {
 	print "\t".$formicCssName.': '.$formicCssValue.";\n";
 }
 ?>
+	--formic-topbar-divider: var(--formic-line-soft);
+	--formic-widget-dot: var(--formic-icon-muted);
+	--formic-widget-link-bg: var(--formic-line-soft);
+	--formic-widget-link-text: var(--formic-muted);
+	--formic-stat-stripe: #e8e8e8;
 	--formic-control-height-sm: 24px;
 	--formic-control-height: 32px;
 	--formic-control-height-lg: 40px;
@@ -2458,6 +2467,11 @@ if (getDolGlobalInt('THEME_DARKMODEENABLED')) {
 ?>
 :root {
 	color-scheme: dark;
+	--formic-topbar-divider: var(--formic-line);
+	--formic-widget-dot: var(--formic-muted);
+	--formic-widget-link-bg: <?php print $badgeSecondary; ?>;
+	--formic-widget-link-text: #fff;
+	--formic-stat-stripe: var(--colorboxstatsborder);
 <?php
 foreach ($formicDarkCssVariables as $formicCssName => $formicCssValue) {
 	print "\t".$formicCssName.': '.$formicCssValue.";\n";
@@ -5141,6 +5155,15 @@ body#mainbody :is(.fiche, .box) .titre {
 body#mainbody .boxtable .box_titre {
 	padding-block: var(--formic-space-md);
 	padding-inline: var(--formic-space-lg);
+}
+
+body#mainbody .box_titre a.paddingleft > .badge:not([class*="badge-"]) {
+	background-color: var(--formic-widget-link-bg);
+	color: var(--formic-widget-link-text);
+}
+
+body#mainbody .boxtable .tdwidgetstate .boxstats {
+	border-left-color: var(--formic-stat-stripe);
 }
 
 body#mainbody table.table-fiche-title .titre,
