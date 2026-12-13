@@ -6,14 +6,14 @@
 
 ## English
 
-**Formic** is an Eldy-based theme for Dolibarr ERP/CRM 23.0.0. It keeps Dolibarr's default Eldy structure, layout behavior, menu logic, responsive breakpoints, and PHP include model, while replacing the visual layer with a light/dark interface that follows Ant Design's visual language.
+**Formic** is a light and dark theme for Dolibarr ERP/CRM 23.0.0, based on Eldy and inspired by Ant Design. Keep the bundled Eldy theme installed. Formic loads its button styles from `htdocs/theme/eldy/btn.inc.php` at runtime.
 
-This repository contains the theme package only. After installation, both the theme directory and the Dolibarr theme id are `formic`.
+Deploy only `formic/`. Its Dolibarr theme ID is `formic`. The [development guide](dev/README.md) explains the optional local installation and regression tests.
 
 ### Features
 
 - Built from the Dolibarr 23.0.0 Eldy theme.
-- Preserves Eldy's top menu, left menu, lists, pagination, cards, tabs, mobile layout, and include structure.
+- Uses Eldy's menu markup and PHP includes. Formic adjusts the sidebar at 1180 px and wraps list controls and some form rows at 767 px and below. Wide data tables scroll within their containers.
 - Adds an Ant Design-inspired light theme with a quiet white/gray workspace, blue primary actions, clearer table states, refined focus states, and softer hover feedback.
 - Supports Dolibarr's official dark-mode switch and extends it with a complete Formic dark visual layer.
 - Styles common Dolibarr UI elements: buttons, forms, select2 controls, tabs, cards, status badges, jNotify toasts, tooltips, dropdowns, dialogs, and scrollbars.
@@ -42,6 +42,7 @@ htdocs/
   theme/
     formic/
       style.css.php
+      styles/
       theme_vars.inc.php
       formic.js
       img/
@@ -63,7 +64,7 @@ Select `formic`, then save the setting.
 
 ### Theme JavaScript
 
-Formic includes `formic.js`, scoped to color-only adjustments for widgets that CSS cannot reach: Chart.js pie/doughnut/polar-area colors and the ACE editor's dark theme switch. The top menu, left menu, and all other layout behavior are left to Dolibarr/Eldy's own markup and native scripts.
+`formic.js` adjusts Chart.js pie, doughnut and polar area charts, switches the ACE theme, scrolls the active top menu into view and shows the number of checked items beside the list title. Dolibarr handles selection and form submission.
 
 Dolibarr only loads a theme JavaScript file when the hidden global constant is enabled:
 
@@ -85,7 +86,7 @@ After setup, a normal Formic page should include a script like:
 <script src="/theme/formic/formic.js?layout=classic&version=23.0.0"></script>
 ```
 
-If this script is missing, Formic's CSS may still load, but the interactive behaviors will not run.
+With `ALLOW_THEME_JS` disabled, CSS still styles the lists, including checked rows in browsers supporting `:has()`. Chart and ACE adjustments, active-menu scrolling, list tools, selection counts and order action highlighting are unavailable. The original batch and filter controls stay visible. CKEditor loads its own configuration separately.
 
 For temporary testing, you can force the theme through URL parameters:
 
@@ -101,7 +102,18 @@ http://127.0.0.1:18090/product/index.php?theme=formic&dol_resetcache=1&dol_nocac
 
 `dol_resetcache=1` and `dol_nocache=1` are useful while developing or reviewing theme changes. They should not be needed in normal production URLs.
 
+### List layout and action hierarchy
+
+Copy the entire `formic/` directory including `styles/`. The PHP entry point includes the component styles without a build step. After updating, clear Dolibarr's theme cache and refresh the browser cache for `formic.js`.
+
+- On supported lists, use the lines icon beside the title for compact rows. The funnel toggles the extra filter area without clearing its fields. Density is stored per browser origin, including across logins. On mobile the dedicated batch controls appear when a row is checked or a batch action is active.
+- The order action bar emphasizes validation or the creation menu for shipping and invoicing when the available routes identify a single candidate. Other actions keep their order and permissions. A neutral bar is intentional when the next step is unclear.
+- Optional Dolibarr constants include `THEME_FORMIC_DENSITY` (`standard` or `compact`), `THEME_FORMIC_RADIUS` (0–16 pixels, independent of the table radius), `THEME_FORMIC_ACTION` (primary fill) and `THEME_FORMIC_ACCENT` (links and focus). Saved density takes precedence. The default control radius is 6 pixels, or 0 with square host tables. Colors accept hex or RGB triplets.
+- [Compare the original and updated theme](docs/ant-design-2026-12-13/comparison.html) in an offline browser. The guide is in Chinese.
+
 ### Dark Mode
+
+Eldy colors and light brand overrides apply to light mode. Use `THEME_FORMIC_DARK_*` overrides for dark colors, such as `THEME_FORMIC_DARK_SURFACE` or `THEME_FORMIC_DARK_ROW_ODD`. Formic checks body text against these backgrounds and checks action button text against its fill. Incompatible combinations use a readable fallback.
 
 Dolibarr 23 exposes the official `THEME_DARKMODEENABLED` setting:
 
@@ -137,7 +149,7 @@ formic/ckeditor/config.js
 formic/ckeditor/dark-contents.css
 ```
 
-In dark mode, `config.js` appends the dark content stylesheet to CKEditor and also installs it into editor iframes and panel iframes after they are created. This lets the theme cover:
+`config.js` manages one dark stylesheet per editing or panel iframe and removes it on return to light mode. It also handles editor document recreation after source mode. Inline colors in authored content take precedence. Check the following components when reviewing a change.
 
 - The editor toolbar.
 - Format, font, size, and color dropdown panels.
@@ -192,7 +204,8 @@ README.md                 Project documentation
 LICENSE                    Project license declaration
 formic/style.css.php       Main Dolibarr theme stylesheet entry point
 formic/theme_vars.inc.php  Theme variables, graph colors, and base palette
-formic/formic.js           Runtime theme script for charts and editor dark-mode support
+formic/styles/             Navigation, tables, controls, feedback, tags and TakePOS styles
+formic/formic.js           List controls, actions, navigation, charts and editor integration
 formic/ckeditor/           CKEditor config and dark content stylesheet
 formic/img/                Theme images, icons, and Dolibarr object icons
 formic/tpl/                Theme template fragments
@@ -257,14 +270,14 @@ See [LICENSE](LICENSE) for the project-level license declaration. Individual sou
 
 ## 简体中文
 
-**Formic** 是一款基于 Eldy 的 Dolibarr ERP/CRM 23.0.0 主题。它保留了 Dolibarr 默认 Eldy 主题的结构、布局行为、菜单逻辑、响应式断点和 PHP 引入模式，只是把视觉层换成了遵循 Ant Design 设计语言的浅色/深色界面。
+**Formic** 是基于 Eldy 的 Dolibarr ERP/CRM 23.0.0 浅色与深色主题，界面参考 Ant Design。请保留宿主自带的 Eldy 主题，Formic 会在运行时读取 `htdocs/theme/eldy/btn.inc.php` 的按钮样式。
 
-本仓库只包含主题包本身。安装后，主题目录名和 Dolibarr 主题 id 都是 `formic`。
+部署时只需复制 `formic/`，主题 ID 为 `formic`。可选的本地安装和回归测试见[开发说明](dev/README.md)。
 
 ### 功能特性
 
 - 基于 Dolibarr 23.0.0 的 Eldy 主题构建。
-- 保留 Eldy 的顶部菜单、左侧菜单、列表、分页、卡片、标签页、移动端布局和文件引入结构。
+- 沿用 Eldy 菜单标记和 PHP 引入机制。Formic 在 1180 px 处调整侧栏，在 767 px 及以下让列表工具栏和部分表单行换行，宽数据表在容器内滚动。
 - 加入了一套 Ant Design 风格的浅色主题：安静的白/灰工作区、蓝色主操作按钮、更清晰的表格状态、更精细的焦点态，以及更柔和的悬停反馈。
 - 支持 Dolibarr 官方的深色模式开关，并在此基础上扩展出一套完整的 Formic 深色视觉层。
 - 覆盖常见的 Dolibarr UI 元素样式：按钮、表单、select2 控件、标签页、卡片、状态徽章、jNotify 提示、tooltip、下拉菜单、对话框和滚动条。
@@ -293,6 +306,7 @@ htdocs/
   theme/
     formic/
       style.css.php
+      styles/
       theme_vars.inc.php
       formic.js
       img/
@@ -314,7 +328,7 @@ htdocs/
 
 ### 主题 JavaScript
 
-Formic 包含 `formic.js`，只负责 CSS 无法触及的、纯颜色层面的调整：Chart.js 饼图/环形图/极坐标图的配色，以及 ACE 编辑器的深色主题切换。顶部菜单、左侧菜单和其余所有布局行为都交给 Dolibarr/Eldy 自身的标记和原生脚本处理。
+`formic.js` 调整 Chart.js 饼图、环形图和极坐标图，切换 ACE 主题，将当前顶部菜单滚动到可视区域，并在列表标题旁显示勾选数量。选择逻辑和表单提交仍由 Dolibarr 处理。
 
 Dolibarr 只有在启用了这个隐藏全局常量时才会加载主题 JavaScript 文件：
 
@@ -336,7 +350,7 @@ ALLOW_THEME_JS = 1
 <script src="/theme/formic/formic.js?layout=classic&version=23.0.0"></script>
 ```
 
-如果这个脚本没有加载，Formic 的 CSS 可能仍然生效，但交互行为不会运行。
+关闭 `ALLOW_THEME_JS` 后，CSS 仍生效，支持 `:has()` 的浏览器仍可高亮选中行。图表及 ACE 的主题适配、菜单自动定位、列表工具、已选计数和订单主操作高亮会停用。原有批量操作和筛选控件仍保留。CKEditor 单独加载自己的配置。
 
 临时测试时，可以通过 URL 参数强制切换主题：
 
@@ -352,9 +366,21 @@ http://127.0.0.1:18090/product/index.php?theme=formic&dol_resetcache=1&dol_nocac
 
 `dol_resetcache=1` 和 `dol_nocache=1` 在开发或复查主题改动时很有用，正常生产环境的 URL 不需要它们。
 
+### 列表布局与操作层级
+
+更新时请复制整个 `formic/` 目录，包括 `styles/`。原 PHP 入口会加载组件样式，无需前端构建。更新后清理 Dolibarr 主题缓存，并强制刷新浏览器缓存中的 `formic.js`。
+
+- 有列表工具的页面可以点击标题旁的横线按钮切换紧凑行距。漏斗按钮只收放附加筛选区，保留已填写的条件。手机端专用批量操作区在勾选记录或已有批量操作时显示。
+- 订单详情通过可用操作的路由识别“验证”和含发货或开票入口的“创建”菜单。仅匹配到一个候选时高亮，无法判断时保留中性按钮。操作顺序和权限由 Dolibarr 控制。
+- 可选常量 `THEME_FORMIC_DENSITY` 支持 `standard` 和 `compact`，同一浏览器同源保存的行距优先，切换账户仍会沿用。控件圆角 `THEME_FORMIC_RADIUS` 支持 0 到 16 像素，默认 6 像素，宿主表格为直角时默认 0。表格本身沿用宿主设置。
+- `THEME_FORMIC_ACTION` 控制主按钮底色，`THEME_FORMIC_ACCENT` 控制链接和强调色，可填写十六进制颜色或 RGB 三元组。
+- [离线查看本次 Ant Design 改动对比](docs/ant-design-2026-12-13/comparison.html)。
+
 ### 深色模式
 
-Dolibarr 23 提供了官方的 `THEME_DARKMODEENABLED` 设置：
+Eldy 颜色和浅色品牌配置只用于浅色模式。深色配置使用 `THEME_FORMIC_DARK_*`，例如 `THEME_FORMIC_DARK_SURFACE` 和 `THEME_FORMIC_DARK_ROW_ODD`。主题会检查正文与这些背景、操作按钮文字与底色的对比度，组合不合适时使用可读的备用颜色。
+
+Dolibarr 23 提供了 `THEME_DARKMODEENABLED` 设置。
 
 ```text
 0 = 禁用
@@ -388,7 +414,7 @@ formic/ckeditor/config.js
 formic/ckeditor/dark-contents.css
 ```
 
-在深色模式下，`config.js` 会把深色内容样式表附加到 CKEditor 上，并在编辑 iframe 和面板 iframe 创建后为它们安装该样式。这让主题可以覆盖：
+`config.js` 为每个编辑区和面板 iframe 管理一份深色样式，切回浅色时移除，源码模式往返后重新同步。内容中明确指定的内联颜色优先。修改后请检查以下组件。
 
 - 编辑器工具栏。
 - 格式、字体、字号和颜色下拉面板。
@@ -443,7 +469,8 @@ README.md                 项目文档
 LICENSE                    项目许可声明
 formic/style.css.php       Dolibarr 主题样式表的主入口
 formic/theme_vars.inc.php  主题变量、图表配色和基础调色板
-formic/formic.js           图表和编辑器深色模式支持的运行时脚本
+formic/styles/             导航、表格、控件、反馈、标签和 TakePOS 组件样式
+formic/formic.js           列表工具、操作、导航、图表及编辑器适配
 formic/ckeditor/           CKEditor 配置和深色内容样式表
 formic/img/                主题图片、图标和 Dolibarr 对象图标
 formic/tpl/                主题模板片段
