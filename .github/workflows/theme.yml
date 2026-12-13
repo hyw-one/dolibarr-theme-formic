@@ -1,0 +1,60 @@
+name: Theme regression
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  dolibarr:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: curl, gd, intl, mbstring, mysqli, zip, xml
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check syntax
+        run: |
+          find formic dev -name '*.php' -print0 | xargs -0 -n 1 php -l
+          for file in formic/formic.js formic/ckeditor/config.js dev/*.cjs; do node --check "$file"; done
+          for file in dev/*.sh; do bash -n "$file"; done
+      - name: Install browser
+        run: |
+          npm install --prefix "$RUNNER_TEMP/browser" playwright@1.56.1
+          "$RUNNER_TEMP/browser/node_modules/.bin/playwright" install --with-deps chromium
+          echo "NODE_PATH=$RUNNER_TEMP/browser/node_modules" >> "$GITHUB_ENV"
+      - name: Install Dolibarr and check fixtures
+        env:
+          FORMIC_DB_ROOT_PASSWORD: root
+        run: |
+          sudo systemctl start mysql
+          ./dev/setup-test-env.sh 2>&1 | tee /tmp/setup.log
+          grep -F 'Orders created: 5; verified: 5' /tmp/setup.log
+          ./dev/setup-test-env.sh 2>&1 | tee /tmp/repeat.log
+          grep -F 'Orders created: 0; verified: 5' /tmp/repeat.log
+          if grep -E 'PHP (Warning|Fatal error)' /tmp/setup.log /tmp/repeat.log; then exit 1; fi
+          if FORMIC_DB_NAME=formic_wrong_target ./dev/setup-test-env.sh > /tmp/guard.log 2>&1; then exit 1; fi
+          grep -F 'Database name mismatch' /tmp/guard.log
+          php dev/test-palette.php
+      - name: Test the rendered theme
+        run: |
+          ./dev/start-test-env.sh > /tmp/formic-http.log 2>&1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:18090/ -o /dev/null
+          FORMIC_SCREENSHOT_DIR="$RUNNER_TEMP/formic-gallery" node dev/test-theme.cjs
+          if grep -E 'PHP (Warning|Fatal error)' /tmp/formic-http.log; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: formic-gallery
+          path: ${{ runner.temp }}/formic-gallery
+          if-no-files-found: ignore
