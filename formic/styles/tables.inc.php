@@ -199,6 +199,7 @@ body#mainbody tr.highlight td,
 body#mainbody tr.rowselected td,
 body#mainbody tr.selected td,
 body#mainbody tr.oddeven.selected td {
+	--formic-row-link: var(--formic-selected-link);
 	background: var(--colorbacklinepairchecked) !important;
 	box-shadow: inset 0 -2px var(--formic-accent) !important;
 	border-color: var(--formic-accent) !important;

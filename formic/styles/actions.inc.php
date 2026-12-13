@@ -20,6 +20,7 @@ body#mainbody input[type="button"]:not(.buttonDelete, .button-cancel):not(.butto
 body#mainbody :is(.butAction, .button, input[type="submit"], input[type="button"]):hover {
 	--formic-button-fill: var(--formic-action-hover);
 	--formic-button-border: var(--formic-action-hover);
+	--formic-button-text: var(--formic-action-hover-text);
 	text-decoration: none;
 }
 

@@ -61,6 +61,9 @@ async function pixelDifference(page, first, second) {
 
 async function test(browser) {
 	const page = await browser.newPage({baseURL, viewport: {width: 1440, height: 900}, locale: 'zh-CN', colorScheme: 'light'});
+	const primaryBlue = 'rgb(22, 104, 220)';
+	const hoverBlue = 'rgb(60, 137, 232)';
+	const css = (locator, property) => locator.evaluate((el, key) => getComputedStyle(el)[key], property);
 	// PHP's development server processes asset requests serially.
 	page.setDefaultTimeout(90000);
 	const errors = [];
@@ -155,6 +158,7 @@ async function test(browser) {
 		assert.notEqual(colors[0], colors[1], 'Error cell lost its color');
 		const selected = await rows.first().locator('td.right').evaluate(el => getComputedStyle(el).backgroundColor);
 		assert.equal(selected, mode === 'light' ? 'rgb(230, 244, 255)' : 'rgb(19, 54, 91)');
+		if (mode === 'dark') await checkContrast(rows.first().locator('a[href*="/commande/card.php"]').first(), 1);
 	}
 	await boxes.nth(2).click({modifiers: ['Shift']});
 	await page.waitForFunction(() => document.querySelectorAll('input.checkforselect:checked').length === 3 &&
@@ -174,8 +178,11 @@ async function test(browser) {
 		await checkContrast(controls, 2);
 		const backgrounds = await controls.evaluateAll(els => els.map(el => getComputedStyle(el).backgroundColor));
 		assert.notEqual(backgrounds[0], backgrounds[1]);
-		await page.locator('.button-save:visible').first().hover();
+		const save = page.locator('.button-save:visible').first();
+		if (mode === 'dark') assert.equal(await css(save, 'backgroundColor'), primaryBlue);
+		await save.hover();
 		await page.waitForTimeout(300);
+		if (mode === 'dark') assert.equal(await css(save, 'backgroundColor'), hoverBlue);
 		await checkContrast(controls, 2);
 		await page.mouse.move(0, 0);
 	}
@@ -208,8 +215,19 @@ async function test(browser) {
 	await copy.evaluate(el => el.click());
 	await tick.waitFor({state: 'visible', timeout: 1500});
 	await tick.waitFor({state: 'hidden', timeout: 4000});
-	await go('/product/card.php?id=1');
+	await go('/product/card.php?id=1&mainmenu=products');
 	assert.ok((await page.locator('body').innerText()).includes('FORMIC-SUPPORT'));
+	await scheme('dark');
+	assert.equal(await css(page.locator('#id-top li.tmenusel a.tmenulabel').first(), 'color'), primaryBlue);
+	assert.equal(await css(page.locator('.tabsElemActive a.tab').first(), 'color'), primaryBlue);
+	assert.equal(await css(page.locator('.tabactive').first(), 'borderBottomColor'), primaryBlue);
+	assert.equal(await css(page.locator('.fiche a[href*="list.php"]').first(), 'color'), primaryBlue);
+	const otherTab = page.locator('.tabsElem:not(.tabsElemActive) a.tab:visible').first();
+	await otherTab.hover();
+	await page.waitForTimeout(300);
+	assert.equal(await css(otherTab, 'color'), hoverBlue);
+	await page.mouse.move(0, 0);
+	await scheme('light');
 	console.log('Actions, clipboard and service access passed');
 
 	// Module overviews use plain table headings rather than dashboard widgets.
@@ -248,7 +266,7 @@ async function test(browser) {
 	assert.equal(original.border[0], '#d9d9d9');
 	await scheme('dark');
 	const dark = await chart();
-	assert.equal(dark.border[0], '#69b1ff');
+	assert.equal(dark.border[0], '#3c89e8');
 	assert.deepEqual(dark.legend, dark.border);
 	assert.deepEqual(dark.raw, original.raw);
 	await page.evaluate(() => {
@@ -269,7 +287,7 @@ async function test(browser) {
 	});
 	const testBorders = () => page.evaluate(() => Object.values(window.testCharts).map(chart =>
 		chart.getDatasetMeta(0).data[0].options.borderColor));
-	assert.deepEqual(await testBorders(), ['#69b1ff', '#abc123']);
+	assert.deepEqual(await testBorders(), ['#3c89e8', '#abc123']);
 	await page.evaluate(() => {
 		const c = Chart.getChart('canvas_idgraphstatus');
 		const update = c.update;

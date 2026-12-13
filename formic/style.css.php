@@ -2011,7 +2011,7 @@ textarea:focus,
 	background-image: none !important;
 	border-color: var(--formic-action-hover) !important;
 	box-shadow: none !important;
-	color: var(--textbutaction) !important;
+	color: var(--formic-action-hover-text) !important;
 }
 
 #mainbody .butActionDelete,
@@ -2914,7 +2914,17 @@ div.ui-tooltip.mytooltip-hover-tooltip {
 .tabactive,
 .tabBar .tabsElem.tabsElemActive a,
 .tabs .tabsElem.tabsElemActive a {
+	color: var(--formic-accent) !important;
+}
+
+:is(.tabs, .tabBar) .tabsElem:not(.tabsElemActive) a.tab:hover {
 	color: var(--formic-accent-hover) !important;
+}
+
+/* Small links need a lighter step on dark surfaces. */
+body#mainbody :is(small, .small, .smallimp) a[href]:not(.button, .butAction, .badge),
+body#mainbody a[href]:is(.small, .smallimp):not(.button, .butAction, .badge) {
+	color: var(--formic-row-link, var(--formic-accent-hover)) !important;
 }
 
 .tabactive {
@@ -3878,7 +3888,7 @@ body#mainbody .cke_dialog_close_button:focus {
 #mainbody button.buttongen:not(:disabled):hover {
 	background: var(--formic-action-hover) !important;
 	border-color: var(--formic-action-hover) !important;
-	color: var(--textbutaction) !important;
+	color: var(--formic-action-hover-text) !important;
 }
 
 #mainbody .butActionDelete,
@@ -5111,7 +5121,7 @@ body#mainbody #topmenu-login-dropdown .user-footer > :is(.pull-left, .pull-right
 	body#mainbody .classlink,
 	body#mainbody .linkobject,
 	body#mainbody .nowraponall a {
-		color: var(--formic-accent);
+		color: var(--formic-row-link, var(--formic-accent));
 		text-decoration-thickness: 1px;
 		text-underline-offset: 2px;
 	}
@@ -5119,7 +5129,7 @@ body#mainbody #topmenu-login-dropdown .user-footer > :is(.pull-left, .pull-right
 	body#mainbody a:hover,
 	body#mainbody .classlink:hover,
 	body#mainbody .linkobject:hover {
-		color: var(--formic-accent-hover);
+		color: var(--formic-row-link, var(--formic-accent-hover));
 	}
 
 	body#mainbody #id-container {
@@ -5497,7 +5507,7 @@ body.bodylogin .butActionLogin:focus {
 	background: var(--formic-action-hover) !important;
 	border-color: var(--formic-action-hover) !important;
 	box-shadow: 0 0 0 3px var(--formic-focus-ring) !important;
-	color: var(--textbutaction) !important;
+	color: var(--formic-action-hover-text) !important;
 }
 
 	body#mainbody .login_block.usedropdown {

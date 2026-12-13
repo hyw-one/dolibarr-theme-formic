@@ -12,6 +12,17 @@ $conf = (object) ['global' => new stdClass()];
 $light = array_fill_keys(['workspace', 'surface', 'shell', 'row_odd', 'row_even', 'topmenu', 'action'], '#fafafa');
 $defaults = formic_build_dark_settings($light);
 
+foreach (['accent' => '#1668dc', 'action' => '#1668dc', 'accent_hover' => '#3c89e8', 'action_hover' => '#3c89e8'] as $key => $expected) {
+	if ($defaults[$key] !== $expected) {
+		throw new RuntimeException('Unexpected dark blue for '.$key);
+	}
+}
+foreach (['accent_hover' => 'surface', 'selected_link' => 'checked', 'action_hover_text' => 'action_hover'] as $fg => $bg) {
+	if (formic_contrast($defaults[$fg], $defaults[$bg]) < 4.5) {
+		throw new RuntimeException('Insufficient contrast for '.$fg.' on '.$bg);
+	}
+}
+
 foreach (['SURFACE', 'SURFACE_ALT', 'SHELL', 'TOPMENU', 'ROW_ODD', 'ROW_EVEN', 'ROW_CHECKED', 'ROW_HOVER'] as $name) {
 	$conf->global->{'THEME_FORMIC_DARK_'.$name} = '250,250,250';
 }

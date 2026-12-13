@@ -283,7 +283,11 @@ if (!function_exists('formic_build_dark_settings')) {
 	/** Share geometry only. Eldy color overrides describe the light palette. */
 	function formic_build_dark_settings($light)
 	{
-		$accent = formic_global_color_hex('THEME_FORMIC_DARK_ACCENT', '#69b1ff');
+		// Ant Design darkAlgorithm, default blue seed #1677ff.
+		$primary = '#1668dc';
+		$primaryHover = '#3c89e8';
+		$accent = formic_global_color_hex('THEME_FORMIC_DARK_ACCENT', $primary);
+		$accentHover = formic_global_color_hex('THEME_FORMIC_DARK_ACCENT_HOVER', $primaryHover);
 		$danger = formic_global_color_hex('THEME_FORMIC_DARK_DANGER', '#ff7875');
 		$success = formic_global_color_hex('THEME_FORMIC_DARK_SUCCESS', '#49aa19');
 		$warning = formic_global_color_hex('THEME_FORMIC_DARK_WARNING', '#d89614');
@@ -294,7 +298,8 @@ if (!function_exists('formic_build_dark_settings')) {
 		$shell = formic_dark_background('SHELL', $text, '#101010');
 		$line = formic_global_color_hex('THEME_FORMIC_DARK_LINE', '#424242');
 		$lineSoft = formic_global_color_hex('THEME_FORMIC_DARK_LINE_SOFT', '#303030');
-		$action = formic_global_color_hex('THEME_FORMIC_DARK_ACTION', '#0958d9');
+		$action = formic_global_color_hex('THEME_FORMIC_DARK_ACTION', $primary);
+		$actionHover = formic_global_color_hex('THEME_FORMIC_DARK_ACTION_HOVER', $action === $primary ? $primaryHover : formic_color_lighten($action, 12));
 		$actionText = formic_global_color_hex('THEME_FORMIC_DARK_ACTION_TEXT', '#ffffff');
 		$rowOdd = formic_dark_background('ROW_ODD', $text, $surface);
 		$rowEven = formic_dark_background('ROW_EVEN', $text, $surface);
@@ -305,11 +310,13 @@ if (!function_exists('formic_build_dark_settings')) {
 
 		return array_merge($light, array(
 			'accent' => $accent,
-			'accent_hover' => formic_global_color_hex('THEME_FORMIC_DARK_ACCENT_HOVER', '#4096ff'),
+			'accent_hover' => $accentHover,
+			'selected_link' => formic_global_color_hex('THEME_FORMIC_DARK_SELECTED_LINK', '#65a9f3'),
 			'accent_soft' => formic_color_rgba($accent, 0.18),
 			'accent_soft_hover' => formic_color_rgba($accent, 0.28),
 			'action' => $action,
-			'action_hover' => formic_global_color_hex('THEME_FORMIC_DARK_ACTION_HOVER', formic_color_darker($action, 5)),
+			'action_hover' => $actionHover,
+			'action_hover_text' => formic_readable_text($actionHover, $actionText),
 			'action_text' => $actionText,
 			'avatar_ring' => formic_color_rgba($text, 0.42),
 			'bg' => $shell,
@@ -321,10 +328,10 @@ if (!function_exists('formic_build_dark_settings')) {
 			'danger_hover' => formic_global_color_hex('THEME_FORMIC_DARK_DANGER_HOVER', formic_color_lighten($danger, 10)),
 			'danger_hover_bg' => formic_global_color_hex('THEME_FORMIC_DARK_DANGER_HOVER_BG', '#431419'),
 			'elevated' => $surfaceAlt,
-			'focus_outline' => formic_global_color_hex('THEME_FORMIC_DARK_FOCUS_OUTLINE', '#69b1ff'),
+			'focus_outline' => formic_global_color_hex('THEME_FORMIC_DARK_FOCUS_OUTLINE', $accentHover),
 			'focus_ring' => formic_color_rgba($accent, 0.32),
 			'hover' => formic_dark_background('ROW_HOVER', $text, '#262626'),
-			'icon_accent' => formic_global_color_hex('THEME_FORMIC_DARK_ICON_ACCENT', '#4096ff'),
+			'icon_accent' => formic_global_color_hex('THEME_FORMIC_DARK_ICON_ACCENT', $accent),
 			'icon_danger' => $danger,
 			'icon_date' => formic_global_color_hex('THEME_FORMIC_DARK_ICON_DATE', '#a6a6a6'),
 			'icon_default' => formic_global_color_hex('THEME_FORMIC_DARK_ICON_DEFAULT', '#a6a6a6'),
@@ -393,8 +400,10 @@ if (!function_exists('formic_build_css_variables')) {
 	function formic_build_css_variables($settings, $legacy = array())
 	{
 		$settings['action_text'] = formic_readable_text($settings['action'], $settings['action_text']);
-		if (formic_contrast($settings['action_hover'], $settings['action_text']) < 4.5) {
+		$hoverText = $settings['action_hover_text'] ?? $settings['action_text'];
+		if (formic_contrast($settings['action_hover'], $hoverText) < 4.5) {
 			$settings['action_hover'] = $settings['action'];
+			$hoverText = $settings['action_text'];
 		}
 		$delete = $settings['delete'] ?? $settings['danger'];
 		$deleteHover = $settings['delete_hover'] ?? $settings['danger_hover'];
@@ -403,10 +412,12 @@ if (!function_exists('formic_build_css_variables')) {
 		return array(
 			'--formic-accent' => $settings['accent'],
 			'--formic-accent-hover' => $settings['accent_hover'],
+			'--formic-selected-link' => $settings['selected_link'] ?? 'initial',
 			'--formic-accent-soft' => $settings['accent_soft'],
 			'--formic-accent-soft-hover' => $settings['accent_soft_hover'],
 			'--formic-action' => $settings['action'],
 			'--formic-action-hover' => $settings['action_hover'],
+			'--formic-action-hover-text' => $hoverText,
 			'--formic-action-text' => $settings['action_text'],
 			'--formic-line' => $settings['line'],
 			'--formic-line-soft' => $settings['line_soft'],

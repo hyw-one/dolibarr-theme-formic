@@ -928,6 +928,7 @@ table.tableforfield .buttonDelete:not(.bordertransp):not(.buttonpayment) {
 .button:hover:not(.nohover), .buttonDelete:hover:not(.nohover)   {
 	background-color: var(--formic-action-hover, #4096ff);
 	border-color: var(--formic-action-hover, #4096ff);
+	color: var(--formic-action-hover-text, #ffffff);
 	box-shadow: none;
 }
 .button:disabled, .buttonDelete:disabled, .button.disabled, .buttonDelete.disabled {

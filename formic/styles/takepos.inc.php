@@ -494,7 +494,7 @@ body.bodytakepos button.calcbutton2.clicked,
 body:not(#mainbody) button.calcbutton2.clicked {
 background: var(--formic-action-hover) !important;
 border-color: var(--formic-action-hover) !important;
-color: var(--textbutaction) !important;
+color: var(--formic-action-hover-text) !important;
 }
 
 body.bodytakepos button.calcbutton.poscolorblue,
