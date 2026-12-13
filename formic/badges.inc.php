@@ -39,13 +39,13 @@ if (!defined('ISLOADEDBYSTEELSHEET')) {
 	display: inline-block;
 	padding: .1em .35em;
 	font-size: 80%;
-	font-weight: 700 !important;
+	font-weight: 500;
 	line-height: 1;
 	text-align: center;
 	white-space: nowrap;
 	vertical-align: baseline;
 	border-radius: var(--formic-radius-sm);
-	transition: color .15s ease-in-out,background-color .15s ease-in-out,border-color .15s ease-in-out,box-shadow .15s ease-in-out;
+	transition: color var(--formic-motion) ease,background-color var(--formic-motion) ease,border-color var(--formic-motion) ease,box-shadow var(--formic-motion) ease;
 	border-width: 1px;
 	border-style: solid;
 	border-color: rgba(255,255,255,0);
@@ -258,7 +258,7 @@ a.badge-dark:focus, a.badge-dark:hover {
 
 /* STATUS BADGES */
 <?php
-for ($i = 0; $i <= 10; $i++) {
+for ($i = 0; $i <= 11; $i++) {
 	/* Default Status */
 	_createStatusBadgeCss((string) $i, '', "STATUS".$i);
 
@@ -298,24 +298,38 @@ function _createStatusBadgeCss($statusName, $statusVarNamePrefix = '', $commentL
 		}
 
 		if (in_array((string) $statusName, $TBadgeBorderOnly)) {
-			$thisBadgeTextColor = '#9c850b';
+			$thisBadgeTextColor = '#775600';
 			$thisBadgeBackgroundColor = "hsl(0, 0%, 0%, 0)";
 		}
 
 		if (in_array((string) $statusName, array('4b', '7'))) {
-			$thisBadgeTextColor = '#25a580';
+			$thisBadgeTextColor = '#146a4c';
 		}
 		if (in_array((string) $statusName, array('0', '5', '9', '10'))) {
-			$thisBadgeTextColor = '#999999';
+			$thisBadgeTextColor = '#555555';
 		}
 		if (in_array((string) $statusName, array('6'))) {
-			$thisBadgeTextColor = '#777777';
+			$thisBadgeTextColor = '#444444';
+		}
+
+		if (!in_array((string) $statusName, $TBadgeBorderOnly) && preg_match('/^#[0-9a-f]{6}$/i', $thisBadgeBackgroundColor)) {
+			$thisBadgeTextColor = formic_readable_text($thisBadgeBackgroundColor, $thisBadgeTextColor);
+		}
+
+		// Preserve glyph and color-vision palettes independently of the text tag.
+		$glyphColor = $thisBadgeBackgroundColor;
+		$tint = !$statusVarNamePrefix && preg_match('/^#[0-9a-f]{6}$/i', $thisBadgeBorderColor);
+		if ($tint) {
+			$thisBadgeBackgroundColor = colorHexToRgb($thisBadgeBorderColor, 0.10);
+			$thisBadgeTextColor = formic_readable_text('#eeeeee', $thisBadgeTextColor);
 		}
 
 		// badge-statusX
 		print $cssPrefix.".badge-status".$statusName." {\n";
 		print "        color: ".$thisBadgeTextColor." !important;\n";
-		if (in_array((string) $statusName, $TBadgeBorderOnly)) {
+		if ($tint) {
+			print "        border-color: ".colorHexToRgb($thisBadgeBorderColor, 0.42)." !important;\n";
+		} elseif (in_array((string) $statusName, $TBadgeBorderOnly)) {
 			print "        border-color: ".$thisBadgeBorderColor." !important;\n";
 		}
 		if ($thisBadgeBackgroundColor != '') {
@@ -325,7 +339,7 @@ function _createStatusBadgeCss($statusName, $statusVarNamePrefix = '', $commentL
 
 		print $cssPrefix.".font-status".$statusName." {\n";
 		if ($thisBadgeBackgroundColor != '') {
-			print "        color: ".$thisBadgeBackgroundColor." !important;\n";
+			print "        color: ".$glyphColor." !important;\n";
 		}
 		print "}\n";
 
@@ -333,12 +347,14 @@ function _createStatusBadgeCss($statusName, $statusVarNamePrefix = '', $commentL
 
 		print $cssPrefix.".badge-status".$statusName.".focus, ".$cssPrefix.".badge-status".$statusName.":focus {\n";
 		print "    outline: 0;\n";
-		print "    box-shadow: 0 0 0 0.2rem ".colorHexToRgb($thisBadgeBackgroundColor, 0.5)." !important;\n";
+		print "    box-shadow: 0 0 0 0.2rem ".colorHexToRgb($thisBadgeBorderColor, 0.5)." !important;\n";
 		print "}\n";
 
 		print $cssPrefix.".badge-status".$statusName.":focus, ".$cssPrefix.".badge-status".$statusName.":hover {\n";
 		print "    color: ".$thisBadgeTextColor." !important;\n";
-		if (in_array((string) $statusName, $TBadgeBorderOnly)) {
+		if ($tint) {
+			print "        border-color: ".colorHexToRgb($thisBadgeBorderColor, 0.42)." !important;\n";
+		} elseif (in_array((string) $statusName, $TBadgeBorderOnly)) {
 			print "        border-color: ".colorDarker($thisBadgeBorderColor, 10)." !important;\n";
 		}
 		print "}\n";

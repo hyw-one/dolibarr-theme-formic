@@ -245,29 +245,6 @@ $useboldtitle = getDolGlobalInt('THEME_ELDY_USEBOLDTITLE');
 $userborderontable = getDolGlobalInt('THEME_ELDY_USEBORDERONTABLE');
 $borderwidth = 1;
 
-$formicEldySettings = array(
-	'THEME_ELDY_BACKBODY',
-	'THEME_ELDY_TOPMENU_BACK1',
-	'THEME_ELDY_VERMENU_BACK1',
-	'THEME_ELDY_BACKTITLE1',
-	'THEME_ELDY_TEXTTITLENOTAB',
-	'THEME_ELDY_TEXTTITLE',
-	'THEME_ELDY_TEXTTITLELINK',
-	'THEME_ELDY_LINEIMPAIR1',
-	'THEME_ELDY_LINEIMPAIR2',
-	'THEME_ELDY_LINEPAIR1',
-	'THEME_ELDY_LINEPAIR2',
-	'THEME_ELDY_USE_HOVER',
-	'THEME_ELDY_USE_CHECKED',
-	'THEME_ELDY_TEXTLINK',
-	'THEME_ELDY_BTNACTION',
-	'THEME_ELDY_TEXTBTNACTION',
-);
-$formicEldyCustomized = array();
-foreach ($formicEldySettings as $formicEldySettingName) {
-	$formicEldyCustomized[$formicEldySettingName] = isset($conf->global->{$formicEldySettingName}) && getDolGlobalString($formicEldySettingName) !== '';
-}
-
 // Case of option always editable
 if (!isset($conf->global->THEME_ELDY_BACKBODY)) {
 	$conf->global->THEME_ELDY_BACKBODY = $colorbackbody;
@@ -514,7 +491,7 @@ $formicLight = formic_build_light_settings(array(
 	'button_text' => $textbutaction,
 	'radius' => $formicTableRadius,
 ));
-$formicDark = formic_build_dark_settings($formicLight, $formicEldyCustomized);
+$formicDark = formic_build_dark_settings($formicLight);
 $formicLightCssVariables = formic_build_css_variables($formicLight, array(
 	'text_back_hmenu' => '#'.$colortextbackhmenu,
 	'text_back_vmenu' => '#'.$colortextbackvmenu,
@@ -548,6 +525,24 @@ foreach ($formicLightCssVariables as $formicCssName => $formicCssValue) {
 	print "\t".$formicCssName.': '.$formicCssValue.";\n";
 }
 ?>
+	--formic-control-height-sm: 24px;
+	--formic-control-height: 32px;
+	--formic-control-height-lg: 40px;
+	--formic-space-xs: 4px;
+	--formic-space-sm: 8px;
+	--formic-space-md: 12px;
+	--formic-space-lg: 16px;
+	--formic-space-xl: 24px;
+	--formic-space-xxl: 32px;
+	--formic-font-caption: 0.75rem;
+	--formic-font-heading: 1rem;
+	--formic-font-title: 1.25rem;
+	--formic-line-height: 1.57143;
+	--formic-icon-size: 16px;
+	--formic-motion-fast: 100ms;
+	--formic-motion: 200ms;
+	--formic-motion-slow: 300ms;
+
 	--formic-topbar-height: <?php print $disableimages ? 28 : $heightmenu; ?>px;
 	--formic-topbar-control-height: <?php print $disableimages ? '24px' : 'calc(var(--formic-topbar-height) - 6px)'; ?>;
 	--formic-symbol-search: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M8.7 14.2a5.5 5.5 0 1 1 0-11 5.5 5.5 0 0 1 0 11Zm4-1.5 4.1 4.1' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
@@ -2039,18 +2034,18 @@ textarea:focus,
 #mainbody .butActionDelete:hover,
 #mainbody .butActionDelete:active,
 #mainbody .buttonDelete {
-	background: var(--formic-danger) !important;
+	background: var(--formic-delete) !important;
 	background-image: none !important;
-	border: 1px solid var(--formic-danger) !important;
+	border: 1px solid var(--formic-delete) !important;
 	color: #fff !important;
 	box-shadow: none !important;
 }
 
 #mainbody .butActionDelete:hover,
 #mainbody .buttonDelete:hover:not(:disabled) {
-	background: var(--formic-danger-hover) !important;
+	background: var(--formic-delete-hover) !important;
 	background-image: none !important;
-	border-color: var(--formic-danger-hover) !important;
+	border-color: var(--formic-delete-hover) !important;
 	color: #fff !important;
 	box-shadow: none !important;
 }
