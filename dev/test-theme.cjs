@@ -306,6 +306,28 @@ async function test(browser) {
 	assert.equal(await ace.evaluate(el => el.env.editor.getValue()), '.order-total { color: #0958d9; }');
 	console.log('CKEditor and ACE theme round trips passed');
 
+	// Five orders at two per page give us first, middle and last page controls.
+	for (const number of [0, 1, 2]) {
+		await page.setViewportSize({width: 1440, height: 900});
+		await go('/commande/list.php?limit=2&page=' + number);
+		const pager = page.locator('.table-fiche-title div.pagination > ul').first();
+		await pager.locator('.paginationcombolimit .select2-selection').waitFor();
+		assert.equal(await pager.locator('input.pageplusone').inputValue(), String(number + 1));
+		for (const width of [1440, 390, 320]) {
+			await page.setViewportSize({width, height: 900});
+			const boxes = await pager.locator('.paginationcombolimit .select2-selection, input.pageplusone, .paginationlastpage a, .paginationpage a')
+				.evaluateAll(controls => controls.map(control => {
+					const {y, height} = control.getBoundingClientRect();
+					return {center: y + height / 2, height};
+				}));
+			assert.equal(boxes.length, number === 1 ? 5 : 4);
+			assert.ok(boxes.every(box => box.height === 32 && Math.abs(box.center - boxes[0].center) <= 0.5),
+				'Pagination misaligned at ' + width + 'px ' + JSON.stringify(boxes));
+			assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+		}
+	}
+	console.log('Pagination alignment passed on all three pages');
+
 	for (const path of ['/product/list.php', '/societe/list.php', '/commande/list.php']) {
 		await go(path);
 		for (const width of [390, 320]) {

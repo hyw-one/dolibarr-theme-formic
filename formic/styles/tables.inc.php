@@ -298,10 +298,37 @@ body#mainbody .pagination a.btnTitle.btnTitleSelected {
 	background: var(--formic-accent-soft) !important;
 }
 
-body#mainbody .pagination input.pageplusone {
+/* Dolibarr renders the slash as a text node between list items. Center it
+   with the controls instead of aligning each item's text baseline. */
+body#mainbody div.pagination > ul:has(> li.pageplusone) {
+	display: inline-flex;
+	align-items: center;
+	vertical-align: middle;
+	gap: var(--formic-space-xs);
+}
+
+body#mainbody div.pagination > ul:has(> li.pageplusone) > li:is(.paginationcombolimit, .pageplusone, .paginationlastpage, .paginationpage) {
+	display: inline-flex;
+	align-items: center;
+}
+
+body#mainbody .pagination input.pageplusone,
+body#mainbody .pagination .paginationlastpage > a {
+	box-sizing: border-box;
+	height: var(--formic-control-height);
+	min-width: var(--formic-control-height);
+	margin: 0;
+	padding-block: 0;
 	text-align: center;
 	font-variant-numeric: tabular-nums;
-	min-height: var(--formic-control-height-sm);
+}
+
+body#mainbody .pagination .paginationlastpage > a {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: var(--formic-control-height-sm);
+	padding-inline: var(--formic-space-xs);
 }
 
 body#mainbody .formic-density::before {
@@ -353,6 +380,11 @@ body#mainbody .liste_titre_bydiv.formic-collapsed {
 
 	body#mainbody.bodyforlist #id-right table.table-fiche-title .paginationafterarrows {
 		order: -1;
+	}
+
+	body#mainbody.bodyforlist #id-right table.table-fiche-title .pagination ul:has(> li.pageplusone) > .paginationafterarrows {
+		flex-basis: 100%;
+		margin-inline: 0;
 	}
 
 	body#mainbody.bodyforlist .div-table-responsive > table.liste tr > :first-child:has(input:is(.checkforselect, .checkallactions)) {
