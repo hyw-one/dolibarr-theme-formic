@@ -5,23 +5,6 @@ For licensing, see LICENSE.html or http://ckeditor.com/license
 
 CKEDITOR.editorConfig = function( config )
 {
-	var formicIsDarkMode = function() {
-		try {
-			return /\bdark\b/.test(window.getComputedStyle(document.documentElement).colorScheme || '');
-		} catch (e) {
-			return false;
-		}
-	};
-	var formicDarkMode = formicIsDarkMode();
-	var formicConfigUrl = '';
-	try {
-		formicConfigUrl = config.customConfig || (typeof ckeditorConfig !== 'undefined' ? ckeditorConfig : '');
-	} catch (e) {
-		formicConfigUrl = '';
-	}
-	var formicConfigBase = formicConfigUrl ? formicConfigUrl.split('?')[0].replace(/\/config\.js$/, '/') : '/theme/formic/ckeditor/';
-	var formicDarkContentsCss = formicConfigBase + 'dark-contents.css';
-
 	// Define changes to default configuration here.
 	// http://docs.cksource.com/CKEditor_3.x/Developers_Guide
 	// http://docs.cksource.com/ckeditor_api/symbols/CKEDITOR.config.html
@@ -44,17 +27,6 @@ CKEDITOR.editorConfig = function( config )
 	//config.contentsLanguage = 'fr';
 	config.fullPage = false;	// Not a full html page string, just part of it
 	config.dialog_backgroundCoverColor = 'rgb(255, 254, 253)';
-	if (formicDarkMode) {
-		config.dialog_backgroundCoverColor = 'rgb(0, 0, 0)';
-		var formicContentsCss = config.contentsCss || CKEDITOR.getUrl('contents.css');
-		if (!CKEDITOR.tools.isArray(formicContentsCss)) {
-			formicContentsCss = [formicContentsCss];
-		}
-		if (formicContentsCss.indexOf(formicDarkContentsCss) === -1) {
-			formicContentsCss.push(formicDarkContentsCss);
-		}
-		config.contentsCss = formicContentsCss;
-	}
 	//config.contentsCss = '/css/mysitestyles.css';
 	config.image_previewText=' ';	// Must no be empty
 	//config.autoParagraph = false;
@@ -136,69 +108,92 @@ CKEDITOR.editorConfig = function( config )
 };
 
 
+// One owner per iframe. CKEditor rebuilds the editing document in source
+// mode and creates shared dropdown panels lazily.
+(function () {
+	var editors = new Set();
+	var observer;
+	var media = window.matchMedia('(prefers-color-scheme: dark)');
+
+	function syncDocument(doc, dark, url) {
+		if (!doc || !doc.head) return;
+		var link = doc.getElementById('formic-ckeditor-dark-contents');
+		doc.documentElement.classList.toggle('formic-ckeditor-dark', dark);
+		if (link && !dark) link.remove();
+		if (!link && dark) {
+			link = doc.createElement('link');
+			link.id = 'formic-ckeditor-dark-contents';
+			link.rel = 'stylesheet';
+			link.href = url;
+			doc.head.appendChild(link);
+		}
+	}
+
+	function contentsUrl(editor) {
+		var src = editor.config.customConfig || '/theme/formic/ckeditor/config.js';
+		return new URL('dark-contents.css', new URL(src, document.baseURI)).href;
+	}
+
+	function darkMode() {
+		return getComputedStyle(document.documentElement).colorScheme === 'dark';
+	}
+
+	function syncEditor(editor) {
+		var dark = darkMode();
+		editor.container.$.classList.toggle('formic-ckeditor-dark', dark);
+		editor.config.dialog_backgroundCoverColor = dark ? 'rgb(0, 0, 0)' : 'rgb(255, 254, 253)';
+		var doc = editor.document && editor.document.$;
+		if (doc && doc !== document) syncDocument(doc, dark, contentsUrl(editor));
+	}
+
+	function syncPanel(frame) {
+		var editor = editors.values().next().value;
+		if (editor) syncDocument(frame.contentDocument, darkMode(), contentsUrl(editor));
+	}
+
+	function refresh() {
+		editors.forEach(syncEditor);
+		document.querySelectorAll('iframe.cke_panel_frame').forEach(syncPanel);
+	}
+
+	function panelLoaded(event) {
+		if (event.target.matches && event.target.matches('iframe.cke_panel_frame')) syncPanel(event.target);
+	}
+
+	CKEDITOR.on('instanceReady', function (event) {
+		var editor = event.editor;
+		if (editors.size === 0) {
+			if (media.addEventListener) media.addEventListener('change', refresh);
+			else media.addListener(refresh);
+			document.addEventListener('load', panelLoaded, true);
+			observer = new MutationObserver(function (records) {
+				records.forEach(function (record) {
+					record.addedNodes.forEach(function (node) {
+						if (node.nodeType !== 1) return;
+						if (node.matches('iframe.cke_panel_frame')) syncPanel(node);
+						else if (node.childElementCount) node.querySelectorAll('iframe.cke_panel_frame').forEach(syncPanel);
+					});
+				});
+			});
+			observer.observe(document.body, {childList: true, subtree: true});
+		}
+		editors.add(editor);
+		syncEditor(editor);
+		editor.on('contentDom', function () { syncEditor(editor); });
+		editor.on('destroy', function () {
+			editors.delete(editor);
+			if (editors.size) return;
+			observer.disconnect();
+			document.removeEventListener('load', panelLoaded, true);
+			if (media.removeEventListener) media.removeEventListener('change', refresh);
+			else media.removeListener(refresh);
+		});
+	});
+}());
+
 /* Code to make links into CKEditor, in readonly, mode clickable */
 CKEDITOR.on('instanceReady', function(event) {
-    var editor = event.editor;
-	var isDarkMode = false;
-	try {
-		isDarkMode = /\bdark\b/.test(window.getComputedStyle(document.documentElement).colorScheme || '');
-	} catch (e) {
-		isDarkMode = false;
-	}
-	if (isDarkMode) {
-		var configUrl = '';
-		try {
-			configUrl = editor.config.customConfig || (typeof ckeditorConfig !== 'undefined' ? ckeditorConfig : '');
-		} catch (e) {
-			configUrl = '';
-		}
-		var configBase = configUrl ? configUrl.split('?')[0].replace(/\/config\.js$/, '/') : '/theme/formic/ckeditor/';
-		var darkContentsCss = configBase + 'dark-contents.css';
-		var installDarkContents = function(doc) {
-			if (!doc || !doc.documentElement) return;
-			doc.documentElement.className += doc.documentElement.className.indexOf('formic-ckeditor-dark') === -1 ? ' formic-ckeditor-dark' : '';
-			if (!doc.getElementById('formic-ckeditor-dark-contents')) {
-				var link = doc.createElement('link');
-				link.id = 'formic-ckeditor-dark-contents';
-				link.rel = 'stylesheet';
-				link.type = 'text/css';
-				link.href = darkContentsCss;
-				(doc.head || doc.documentElement).appendChild(link);
-			}
-		};
-		var installFrameDarkContents = function(frame) {
-			try {
-				if (frame && frame.contentDocument) {
-					installDarkContents(frame.contentDocument);
-				}
-			} catch (e) {
-				// Some browser-created frames may not be ready yet.
-			}
-		};
-		var refreshDarkFrames = function() {
-			var frames = document.querySelectorAll('iframe.cke_wysiwyg_frame, iframe.cke_panel_frame');
-			for (var i = 0; i < frames.length; i++) {
-				installFrameDarkContents(frames[i]);
-			}
-		};
-
-		editor.container.addClass('formic-ckeditor-dark');
-		if (editor.document && editor.document.$) {
-			installDarkContents(editor.document.$);
-		}
-		editor.on('contentDom', function() {
-			if (editor.document && editor.document.$) {
-				installDarkContents(editor.document.$);
-			}
-		});
-		refreshDarkFrames();
-		setTimeout(refreshDarkFrames, 100);
-		setTimeout(refreshDarkFrames, 500);
-		if (window.MutationObserver && !window.formicCkeditorDarkFrameObserver) {
-			window.formicCkeditorDarkFrameObserver = new MutationObserver(refreshDarkFrames);
-			window.formicCkeditorDarkFrameObserver.observe(document.body, { childList: true, subtree: true });
-		}
-	}
+	var editor = event.editor;
 	if (editor.readOnly) {
 	  var editable = editor.editable();
 	  editable.attachListener(editable, 'click', function(evt) {
