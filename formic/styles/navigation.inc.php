@@ -190,7 +190,7 @@ body#mainbody #id-left {
 	--formic-menu-item-height: var(--formic-control-height-lg);
 }
 
-@media only screen and (min-width: <?php echo $formicMenuExpandedMinWidth; ?>px) and (pointer: fine) {
+@media only screen and (min-width: <?php echo max(768, $formicMenuExpandedMinWidth); ?>px) and (pointer: fine) {
 	body#mainbody #id-left {
 		--formic-menu-item-height: var(--formic-control-height);
 	}
