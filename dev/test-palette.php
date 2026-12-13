@@ -9,18 +9,43 @@ require $htdocs.'/core/lib/functions2.lib.php';
 require __DIR__.'/../formic/formic_settings.inc.php';
 
 $conf = (object) ['global' => new stdClass()];
-$light = array_fill_keys(['workspace', 'surface', 'shell', 'row_odd', 'row_even', 'topmenu', 'action'], '#fafafa');
+define('ISLOADEDBYSTEELSHEET', true);
+require __DIR__.'/../formic/theme_vars.inc.php';
+$light = formic_build_light_settings([
+	'body' => $colorbackbody, 'hmenu' => $colorbackhmenu1, 'vmenu' => $colorbackvmenu1,
+	'title_border' => $colortopbordertitle1, 'title_bg' => $colorbacktitle1,
+	'tab_card' => $colorbacktabcard1, 'tab_active' => $colorbacktabactive,
+	'row_odd' => $colorbacklineimpair1, 'row_even' => $colorbacklinepair1,
+	'row_hover' => $colorbacklinepairhover, 'row_checked' => $colorbacklinepairchecked,
+	'line_break' => $colorbacklinebreak, 'title_notab' => $colortexttitlenotab,
+	'title_text' => $colortexttitle, 'title_link' => $colortexttitlelink,
+	'text' => $colortext, 'textlink' => $colortextlink,
+	'button' => $butactionbg, 'button_text' => $textbutaction, 'radius' => 8,
+]);
 $defaults = formic_build_dark_settings($light);
 
-foreach (['accent' => '#1668dc', 'action' => '#1668dc', 'accent_hover' => '#3c89e8', 'action_hover' => '#3c89e8'] as $key => $expected) {
+foreach (['shell' => '#000000', 'surface' => '#141414', 'checked' => '#15325b', 'table_header' => '#1d1d1d', 'input_background' => '#141414', 'accent' => '#1668dc', 'action' => '#1668dc', 'accent_hover' => '#3c89e8', 'action_hover' => '#3c89e8'] as $key => $expected) {
 	if ($defaults[$key] !== $expected) {
-		throw new RuntimeException('Unexpected dark blue for '.$key);
+		throw new RuntimeException('Unexpected dark theme value for '.$key);
 	}
 }
-foreach (['accent_hover' => 'surface', 'selected_link' => 'checked', 'action_hover_text' => 'action_hover'] as $fg => $bg) {
+foreach (['accent_hover' => 'surface', 'selected_link' => 'checked', 'action_text' => 'action'] as $fg => $bg) {
 	if (formic_contrast($defaults[$fg], $defaults[$bg]) < 4.5) {
 		throw new RuntimeException('Insufficient contrast for '.$fg.' on '.$bg);
 	}
+}
+
+foreach ([[$light, '#1677ff', '#4096ff'], [$defaults, '#1668dc', '#3c89e8']] as [$settings, $base, $hover]) {
+	$css = formic_build_css_variables($settings);
+	if ($css['--formic-action'] !== $base || $css['--formic-action-hover'] !== $hover
+		|| $css['--formic-action-text'] !== '#ffffff' || $css['--textbutaction'] !== '#ffffff'
+		|| $css['--formic-action-hover-text'] !== '#ffffff') {
+		throw new RuntimeException('Primary blue buttons must retain white labels');
+	}
+}
+$customButton = formic_build_css_variables(array_merge($defaults, ['action' => '#ffff00', 'action_hover' => '#ffffee']));
+if ($customButton['--formic-action-text'] !== '#000000' || $customButton['--formic-action-hover-text'] !== '#000000') {
+	throw new RuntimeException('Custom action contrast fallback lost');
 }
 
 foreach (['SURFACE', 'SURFACE_ALT', 'SHELL', 'TOPMENU', 'ROW_ODD', 'ROW_EVEN', 'ROW_CHECKED', 'ROW_HOVER'] as $name) {

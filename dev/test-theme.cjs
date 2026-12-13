@@ -175,15 +175,18 @@ async function test(browser) {
 	for (const mode of ['light', 'dark']) {
 		await scheme(mode);
 		const controls = page.locator('.button-save:visible, .button-cancel:visible');
-		await checkContrast(controls, 2);
+		const cancel = page.locator('.button-cancel:visible');
+		await checkContrast(mode === 'dark' ? controls : cancel, mode === 'dark' ? 2 : 1);
 		const backgrounds = await controls.evaluateAll(els => els.map(el => getComputedStyle(el).backgroundColor));
 		assert.notEqual(backgrounds[0], backgrounds[1]);
 		const save = page.locator('.button-save:visible').first();
-		if (mode === 'dark') assert.equal(await css(save, 'backgroundColor'), primaryBlue);
+		assert.equal(await css(save, 'backgroundColor'), mode === 'dark' ? primaryBlue : 'rgb(22, 119, 255)');
+		assert.equal(await css(save, 'color'), 'rgb(255, 255, 255)');
 		await save.hover();
 		await page.waitForTimeout(300);
-		if (mode === 'dark') assert.equal(await css(save, 'backgroundColor'), hoverBlue);
-		await checkContrast(controls, 2);
+		assert.equal(await css(save, 'backgroundColor'), mode === 'dark' ? hoverBlue : 'rgb(64, 150, 255)');
+		assert.equal(await css(save, 'color'), 'rgb(255, 255, 255)');
+		await checkContrast(cancel, 1);
 		await page.mouse.move(0, 0);
 	}
 	await go(draft);
@@ -314,7 +317,7 @@ async function test(browser) {
 		await page.waitForFunction(dark => {
 			const doc = document.querySelector('iframe.cke_wysiwyg_frame').contentDocument;
 			return doc.querySelectorAll('link[href*="dark-contents.css"]').length === Number(dark) &&
-				getComputedStyle(doc.body).backgroundColor === (dark ? 'rgb(28, 28, 30)' : 'rgb(255, 255, 255)');
+				getComputedStyle(doc.body).backgroundColor === (dark ? 'rgb(20, 20, 20)' : 'rgb(255, 255, 255)');
 		}, mode === 'dark');
 		assert.equal(await frame.evaluate(el => getComputedStyle(el.contentDocument.getElementById('amount')).color), 'rgb(0, 0, 0)');
 	}

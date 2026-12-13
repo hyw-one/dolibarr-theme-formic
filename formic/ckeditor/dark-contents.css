@@ -11,8 +11,8 @@ html,
 body,
 body.cke_editable,
 .cke_editable {
-	background: #1c1c1e;
-	color: #f5f5f7;
+	background: #141414;
+	color: #dcdcdc;
 }
 
 /* HTML pasted from spreadsheets often supplies only a light background. */
@@ -23,68 +23,68 @@ body.cke_editable,
 }
 
 body {
-	caret-color: #64b5ff;
+	caret-color: #65a9f3;
 }
 
 ::selection {
-	background: rgba(10, 132, 255, 0.38);
+	background: #15325b;
 	color: #ffffff;
 }
 
 a {
-	color: #64b5ff;
+	color: #65a9f3;
 }
 
 a:hover,
 a:focus {
-	color: #9dccff;
+	color: #8dc5f8;
 }
 
 hr {
-	border-top-color: #3a3a3c;
+	border-top-color: #424242;
 }
 
 blockquote {
-	border-color: #3a3a3c;
-	color: #d1d1d6;
+	border-color: #424242;
+	color: #bfbfbf;
 }
 
 pre,
 code {
-	background: #202124;
-	border: 1px solid #3a3a3c;
-	color: #f5f5f7;
+	background: #1f1f1f;
+	border: 1px solid #424242;
+	color: #dcdcdc;
 }
 
 table,
 td,
 th {
-	border-color: #3a3a3c;
+	border-color: #424242;
 }
 
 figure {
 	background: rgba(255, 255, 255, 0.06);
-	outline-color: #3a3a3c;
+	outline-color: #424242;
 }
 
 figcaption,
 .cke_widget_editable {
-	color: #d1d1d6;
+	color: #bfbfbf;
 }
 
 input,
 textarea,
 select {
-	background: #202124;
-	border: 1px solid #3a3a3c;
-	color: #f5f5f7;
+	background: #1f1f1f;
+	border: 1px solid #424242;
+	color: #dcdcdc;
 }
 
 input:focus,
 textarea:focus,
 select:focus {
-	border-color: #0a84ff;
-	box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.32);
+	border-color: #1668dc;
+	box-shadow: 0 0 0 3px rgba(22, 104, 220, 0.32);
 	outline: none;
 }
 
@@ -93,14 +93,14 @@ select:focus {
 .cke_panel_block,
 .cke_panel_list,
 .cke_colorblock {
-	background: #1c1c1e !important;
-	color: #f5f5f7 !important;
+	background: #141414 !important;
+	color: #dcdcdc !important;
 }
 
 .cke_panel_grouptitle {
-	background: #242426 !important;
-	border-bottom-color: #3a3a3c !important;
-	color: #a1a1a6 !important;
+	background: #1f1f1f !important;
+	border-bottom-color: #424242 !important;
+	color: #a6a6a6 !important;
 }
 
 .cke_panel_listItem a,
@@ -109,7 +109,7 @@ a.cke_colorauto,
 a.cke_colormore {
 	background: transparent !important;
 	border-color: transparent !important;
-	color: #f5f5f7 !important;
+	color: #dcdcdc !important;
 }
 
 .cke_panel_listItem.cke_selected a,
@@ -120,9 +120,9 @@ a.cke_colorauto:hover,
 a.cke_colorauto:focus,
 a.cke_colormore:hover,
 a.cke_colormore:focus {
-	background: rgba(10, 132, 255, 0.18) !important;
-	border-color: rgba(10, 132, 255, 0.42) !important;
-	color: #64b5ff !important;
+	background: #15325b !important;
+	border-color: rgba(22, 104, 220, 0.42) !important;
+	color: #65a9f3 !important;
 	outline: none !important;
 }
 
@@ -131,7 +131,7 @@ a.cke_colormore:focus {
 .cke_menubutton_label,
 .cke_menuarrow {
 	background: transparent !important;
-	color: #f5f5f7 !important;
+	color: #dcdcdc !important;
 }
 
 .cke_menubutton:hover,
@@ -141,10 +141,10 @@ a.cke_colormore:focus {
 .cke_menubutton:hover .cke_menubutton_icon,
 .cke_menubutton:focus .cke_menubutton_icon,
 .cke_menubutton:active .cke_menubutton_icon {
-	background: rgba(10, 132, 255, 0.18) !important;
-	color: #64b5ff !important;
+	background: #15325b !important;
+	color: #65a9f3 !important;
 }
 
 .cke_menuseparator {
-	background: #3a3a3c !important;
+	background: #424242 !important;
 }
