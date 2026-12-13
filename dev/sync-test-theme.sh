@@ -22,4 +22,6 @@ fi
 
 mkdir -p "${theme_target}"
 rsync -a --delete "${repo_root}/formic/" "${theme_target}/"
+# The gallery belongs to the local fixture, never to the distributable theme.
+cp "${repo_root}/dev/formic-preview.html" "${htdocs_dir}/formic-preview.html"
 echo "Synced Formic theme to ${theme_target}"

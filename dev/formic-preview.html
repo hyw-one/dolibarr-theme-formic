@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Formic · 组件预览</title>
+<link rel="stylesheet" href="theme/formic/style.css.php?lang=zh_CN&amp;theme=formic&amp;layout=classic&amp;THEME_DARKMODEENABLED=1">
+<script defer src="theme/formic/formic.js"></script>
+<style>
+#gallery { max-width: 900px; margin: 24px auto; padding: 24px; background: var(--formic-surface); }
+#gallery h2 { margin-block: 24px 12px; font-size: 16px }
+#gallery .examples { display: flex; gap: 12px; flex-wrap: wrap; align-items: center }
+#gallery .examples label { display: grid; gap: 4px }
+#gallery .ui-dialog { position: static; width: min(100%, 400px); margin-top: 16px }
+#gallery .ui-dialog-content { padding: 16px }
+#gallery .tabsAction { margin: 12px 0; justify-content: flex-start }
+#gallery .liste { width: 100% }
+</style>
+</head>
+<body id="mainbody" class="bodyforlist mod-order page-list">
+<main id="gallery" class="fiche">
+<form onsubmit="return false">
+<table class="table-fiche-title"><tbody><tr class="toptitle">
+<td class="col-title"><div class="titre inline-block">Formic 组件预览</div></td>
+</tr></tbody></table>
+<div class="liste_titre_bydiv liste_titre"><div class="divsearchfield"><label>客户 <input type="text" placeholder="输入名称"></label></div></div>
+<div class="div-table-responsive">
+<table class="liste">
+<thead><tr class="liste_titre"><th class="liste_titre_sel">编号</th><th class="liste_titre right">未税金额</th><th class="liste_titre center">状态</th></tr></thead>
+<tbody>
+<tr class="oddeven row-with-select"><td>SO-001</td><td class="right">1280.00</td><td class="center"><span class="badge badge-status badge-status0">草稿</span></td></tr>
+<tr class="oddeven row-with-select"><td>SO-002</td><td class="right">3360.00</td><td class="center"><span class="badge badge-status badge-status1">已验证</span></td></tr>
+<tr class="oddeven row-with-select"><td>SO-003</td><td class="right">5940.00</td><td class="center"><span class="badge badge-status badge-status4">处理中</span></td></tr>
+<tr class="oddeven row-with-select"><td>SO-004</td><td class="right">11400.00</td><td class="center"><span class="badge badge-status badge-status6">已交货</span></td></tr>
+<tr class="oddeven row-with-select"><td>SO-005</td><td class="right">980.00</td><td class="center"><span class="badge badge-status badge-status9">已取消</span></td></tr>
+</tbody></table>
+</div>
+<h2>操作</h2>
+<div class="tabsAction">
+<button type="button" class="butAction formic-primary">验证</button>
+<button type="button" class="butAction">发送电子邮件</button>
+<button type="button" class="butActionDelete">删除</button>
+<button type="button" class="butActionRefused" disabled>无权限</button>
+</div>
+<h2>输入状态</h2>
+<div class="examples">
+<label>普通<input value="示例"></label><label>只读<input readonly value="SO-001"></label>
+<label>禁用<input disabled value="不可编辑"></label><label>错误<input aria-invalid="true" value="格式错误"></label>
+</div>
+<h2>反馈</h2>
+<div class="info">这是测试页面，按钮不会提交任何数据。</div>
+<div class="warning">请选择需要操作的记录。</div>
+<div class="error">请检查输入格式。</div>
+<div class="ui-dialog" role="group" aria-label="对话框示例">
+<div class="ui-dialog-titlebar">保存更改</div>
+<div class="ui-dialog-content">保存当前记录的修改？</div>
+<div class="ui-dialog-buttonpane"><div class="ui-dialog-buttonset">
+<button type="button" class="button button-cancel">取消</button>
+<button type="button" class="button button-save">保存</button>
+</div></div>
+</div>
+</form>
+</main>
+</body>
+</html>
