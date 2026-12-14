@@ -35,9 +35,9 @@
 		beforeDraw: function (chart) {
 			if (!pieLike(chart) || !darkMode()) return;
 			var style = getComputedStyle(document.documentElement);
-			var text = style.getPropertyValue('--formic-text').trim() || '#e6e6e6';
+			var text = style.getPropertyValue('--formic-text').trim() || '#dcdcdc';
 			var stroke = style.getPropertyValue('--formic-surface').trim() || '#141414';
-			var outline = style.getPropertyValue('--formic-focus-outline').trim() || '#3c89e8';
+			var outline = style.getPropertyValue('--formic-accent-hover').trim() || '#3c89e8';
 
 			chart.data.datasets.forEach(function (_, index) {
 				chart.getDatasetMeta(index).data.forEach(function (arc) {

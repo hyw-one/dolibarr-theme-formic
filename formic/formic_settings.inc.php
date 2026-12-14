@@ -191,7 +191,7 @@ if (!function_exists('formic_build_light_settings')) {
 		$themeChecked = getDolGlobalString('THEME_FORMIC_ROW_CHECKED');
 		$hover = ($themeHover !== '') ? formic_color_hex($themeHover, '#fafafa') : (((string) $input['row_hover'] === '') ? 'transparent' : formic_color_hex($input['row_hover'], '#fafafa'));
 		$checked = ($themeChecked !== '') ? formic_color_hex($themeChecked, '#e6f4ff') : (((string) $input['row_checked'] === '') ? $hover : formic_color_hex($input['row_checked'], '#e6f4ff'));
-		$danger = formic_global_color_hex('THEME_FORMIC_DANGER', '#cf1322');
+		$danger = formic_global_color_hex('THEME_FORMIC_DANGER', '#ff4d4f');
 		$success = formic_global_color_hex('THEME_FORMIC_SUCCESS', '#52c41a');
 		$warning = formic_global_color_hex('THEME_FORMIC_WARNING', '#faad14');
 		$muted = formic_global_color_hex('THEME_FORMIC_MUTED', '#595959');
@@ -199,9 +199,9 @@ if (!function_exists('formic_build_light_settings')) {
 
 		return array(
 			'accent' => $accent,
-			'accent_hover' => formic_global_color_hex('THEME_FORMIC_ACCENT_HOVER', formic_color_darker($accent, 14)),
-			'accent_soft' => formic_color_rgba($accent, 0.10),
-			'accent_soft_hover' => formic_color_rgba($accent, 0.16),
+			'accent_hover' => formic_global_color_hex('THEME_FORMIC_ACCENT_HOVER', $accent === '#1677ff' ? '#4096ff' : formic_color_darker($accent, 14)),
+			'accent_soft' => $accent === '#1677ff' ? '#e6f4ff' : formic_color_rgba($accent, 0.10),
+			'accent_soft_hover' => $accent === '#1677ff' ? '#bae0ff' : formic_color_rgba($accent, 0.16),
 			'action' => $action,
 			'action_hover' => formic_global_color_hex('THEME_FORMIC_ACTION_HOVER', $action === '#1677ff' ? '#4096ff' : formic_color_darker($action, 6)),
 			'action_text' => $actionText,
@@ -209,15 +209,15 @@ if (!function_exists('formic_build_light_settings')) {
 			'bg' => $shell,
 			'checked' => $checked,
 			'danger' => $danger,
-			'danger_bg' => formic_global_color_hex('THEME_FORMIC_DANGER_BG', '#fff1f0'),
-			'danger_hover' => formic_global_color_hex('THEME_FORMIC_DANGER_HOVER', formic_color_darker($danger, 12)),
-			'danger_hover_bg' => formic_global_color_hex('THEME_FORMIC_DANGER_HOVER_BG', '#ffccc7'),
+			'danger_bg' => formic_global_color_hex('THEME_FORMIC_DANGER_BG', '#fff2f0'),
+			'danger_hover' => formic_global_color_hex('THEME_FORMIC_DANGER_HOVER', $danger === '#ff4d4f' ? '#ff7875' : formic_color_darker($danger, 12)),
+			'danger_hover_bg' => formic_global_color_hex('THEME_FORMIC_DANGER_HOVER_BG', '#fff1f0'),
 			'elevated' => formic_global_color_hex('THEME_FORMIC_ELEVATED', $surface),
-			'focus_outline' => formic_global_color_hex('THEME_FORMIC_FOCUS_OUTLINE', formic_color_darker($accent, 14)),
+			'focus_outline' => formic_global_color_hex('THEME_FORMIC_FOCUS_OUTLINE', $accent === '#1677ff' ? '#91caff' : formic_color_darker($accent, 14)),
 			'focus_ring' => formic_color_rgba($accent, 0.18),
 			'hover' => $hover,
 			'icon_accent' => formic_global_color_hex('THEME_FORMIC_ICON_ACCENT', $accent),
-			'icon_danger' => formic_global_color_hex('THEME_FORMIC_ICON_DANGER', $danger === '#cf1322' ? '#ff4d4f' : $danger),
+			'icon_danger' => formic_global_color_hex('THEME_FORMIC_ICON_DANGER', $danger),
 			'icon_date' => formic_global_color_hex('THEME_FORMIC_ICON_DATE', '#8c8c8c'),
 			'icon_default' => formic_global_color_hex('THEME_FORMIC_ICON_DEFAULT', '#595959'),
 			'icon_muted' => formic_global_color_hex('THEME_FORMIC_ICON_MUTED', '#bfbfbf'),
@@ -246,9 +246,9 @@ if (!function_exists('formic_build_light_settings')) {
 			'shadow_menu' => getDolGlobalString('THEME_FORMIC_SHADOW_MENU', '0 6px 16px 0 rgba(0, 0, 0, 0.08), 0 3px 6px -4px rgba(0, 0, 0, 0.12), 0 9px 28px 8px rgba(0, 0, 0, 0.05)'),
 			'shadow_soft' => getDolGlobalString('THEME_FORMIC_SHADOW_SOFT', '0 1px 2px 0 rgba(0, 0, 0, 0.03), 0 1px 6px -1px rgba(0, 0, 0, 0.02), 0 2px 4px 0 rgba(0, 0, 0, 0.02)'),
 			'shell' => $shell,
-			'status_success_bg' => $success,
-			'status_success_border' => formic_color_rgba($success, 0.16),
-			'status_success_text' => formic_readable_text($success, '#1f1f1f'),
+			'status_success_bg' => $success === '#52c41a' ? '#f6ffed' : formic_color_rgba($success, 0.16),
+			'status_success_border' => $success === '#52c41a' ? '#b7eb8f' : formic_color_rgba($success, 0.28),
+			'status_success_text' => $success,
 			'surface' => $surface,
 			'surface_alt' => $surfaceAlt,
 			'switch_knob' => '#ffffff',
@@ -262,15 +262,15 @@ if (!function_exists('formic_build_light_settings')) {
 			'title_link' => $titleLink,
 			'title_notab' => $titleNoTab,
 			'title_text' => $titleText,
-			'toast_error_bg' => '#fff1f0',
-			'toast_error_border' => formic_color_rgba($danger, 0.32),
+			'toast_error_bg' => '#fff2f0',
+			'toast_error_border' => $danger === '#ff4d4f' ? '#ffccc7' : formic_color_rgba($danger, 0.32),
 			'toast_error_text' => $danger,
 			'toast_success_bg' => '#f6ffed',
-			'toast_success_border' => formic_color_rgba($success, 0.28),
-			'toast_success_text' => '#237804',
+			'toast_success_border' => $success === '#52c41a' ? '#b7eb8f' : formic_color_rgba($success, 0.28),
+			'toast_success_text' => $success,
 			'toast_warning_bg' => '#fffbe6',
-			'toast_warning_border' => formic_color_rgba($warning, 0.32),
-			'toast_warning_text' => formic_global_color_hex('THEME_FORMIC_WARNING_TEXT', '#874d00'),
+			'toast_warning_border' => $warning === '#faad14' ? '#ffe58f' : formic_color_rgba($warning, 0.32),
+			'toast_warning_text' => formic_global_color_hex('THEME_FORMIC_WARNING_TEXT', $warning),
 			'topmenu' => $topmenu,
 			'warning' => $warning,
 			'workspace' => $workspace,
@@ -288,7 +288,8 @@ if (!function_exists('formic_build_dark_settings')) {
 		$primaryHover = '#3c89e8';
 		$accent = formic_global_color_hex('THEME_FORMIC_DARK_ACCENT', $primary);
 		$accentHover = formic_global_color_hex('THEME_FORMIC_DARK_ACCENT_HOVER', $primaryHover);
-		$danger = formic_global_color_hex('THEME_FORMIC_DARK_DANGER', '#f37370');
+		$danger = formic_global_color_hex('THEME_FORMIC_DARK_DANGER', '#dc4446');
+		$dangerHover = formic_global_color_hex('THEME_FORMIC_DARK_DANGER_HOVER', $danger === '#dc4446' ? '#e86e6b' : formic_color_lighten($danger, 10));
 		$success = formic_global_color_hex('THEME_FORMIC_DARK_SUCCESS', '#49aa19');
 		$warning = formic_global_color_hex('THEME_FORMIC_DARK_WARNING', '#d89614');
 		// The selected row is the lightest default background for body text.
@@ -312,9 +313,9 @@ if (!function_exists('formic_build_dark_settings')) {
 		return array_merge($light, array(
 			'accent' => $accent,
 			'accent_hover' => $accentHover,
-			'selected_link' => formic_global_color_hex('THEME_FORMIC_DARK_SELECTED_LINK', '#65a9f3'),
-			'accent_soft' => formic_color_rgba($accent, 0.18),
-			'accent_soft_hover' => formic_color_rgba($accent, 0.28),
+			'selected_link' => formic_global_color_hex('THEME_FORMIC_DARK_SELECTED_LINK', $accent),
+			'accent_soft' => $accent === '#1668dc' ? '#15325b' : formic_color_rgba($accent, 0.18),
+			'accent_soft_hover' => $accent === '#1668dc' ? '#15417e' : formic_color_rgba($accent, 0.28),
 			'action' => $action,
 			'action_hover' => $actionHover,
 			'action_hover_text' => $actionHover === $primaryHover && $actionText === '#ffffff'
@@ -324,17 +325,17 @@ if (!function_exists('formic_build_dark_settings')) {
 			'bg' => $shell,
 			'checked' => formic_dark_background('ROW_CHECKED', $text, '#15325b'),
 			'danger' => $danger,
-			'delete' => formic_global_color_hex('THEME_FORMIC_DARK_DELETE', '#bc2635'),
-			'delete_hover' => formic_global_color_hex('THEME_FORMIC_DARK_DELETE_HOVER', '#a61d24'),
+			'delete' => formic_global_color_hex('THEME_FORMIC_DARK_DELETE', $danger),
+			'delete_hover' => formic_global_color_hex('THEME_FORMIC_DARK_DELETE_HOVER', $dangerHover),
 			'danger_bg' => formic_global_color_hex('THEME_FORMIC_DARK_DANGER_BG', '#2c1618'),
-			'danger_hover' => formic_global_color_hex('THEME_FORMIC_DARK_DANGER_HOVER', formic_color_lighten($danger, 10)),
-			'danger_hover_bg' => formic_global_color_hex('THEME_FORMIC_DARK_DANGER_HOVER_BG', '#431419'),
+			'danger_hover' => $dangerHover,
+			'danger_hover_bg' => formic_global_color_hex('THEME_FORMIC_DARK_DANGER_HOVER_BG', '#451d1f'),
 			'elevated' => $surfaceAlt,
-			'focus_outline' => formic_global_color_hex('THEME_FORMIC_DARK_FOCUS_OUTLINE', $accentHover),
+			'focus_outline' => formic_global_color_hex('THEME_FORMIC_DARK_FOCUS_OUTLINE', $accent === $primary ? '#15325b' : $accentHover),
 			'focus_ring' => formic_color_rgba($accent, 0.32),
 			'hover' => formic_dark_background('ROW_HOVER', $text, '#262626'),
 			'icon_accent' => formic_global_color_hex('THEME_FORMIC_DARK_ICON_ACCENT', $accent),
-			'icon_danger' => formic_global_color_hex('THEME_FORMIC_DARK_ICON_DANGER', $danger === '#f37370' ? '#dc4446' : $danger),
+			'icon_danger' => formic_global_color_hex('THEME_FORMIC_DARK_ICON_DANGER', $danger),
 			'icon_date' => formic_global_color_hex('THEME_FORMIC_DARK_ICON_DATE', '#a6a6a6'),
 			'icon_default' => formic_global_color_hex('THEME_FORMIC_DARK_ICON_DEFAULT', '#a6a6a6'),
 			'icon_muted' => formic_global_color_hex('THEME_FORMIC_DARK_ICON_MUTED', '#737373'),
@@ -359,8 +360,8 @@ if (!function_exists('formic_build_dark_settings')) {
 			'shadow_menu' => getDolGlobalString('THEME_FORMIC_DARK_SHADOW_MENU', '0 6px 16px 0 rgba(0, 0, 0, 0.32), 0 3px 6px -4px rgba(0, 0, 0, 0.36), 0 9px 28px 8px rgba(0, 0, 0, 0.24)'),
 			'shadow_soft' => getDolGlobalString('THEME_FORMIC_DARK_SHADOW_SOFT', '0 1px 2px 0 rgba(0, 0, 0, 0.3), 0 1px 6px -1px rgba(0, 0, 0, 0.24), 0 2px 4px 0 rgba(0, 0, 0, 0.2)'),
 			'shell' => $shell,
-			'status_success_bg' => formic_color_rgba($success, 0.16),
-			'status_success_border' => formic_color_rgba($success, 0.32),
+			'status_success_bg' => $success === '#49aa19' ? '#162312' : formic_color_rgba($success, 0.16),
+			'status_success_border' => $success === '#49aa19' ? '#274916' : formic_color_rgba($success, 0.32),
 			'status_success_text' => $success,
 			'surface' => $surface,
 			'surface_alt' => $surfaceAlt,
@@ -375,14 +376,14 @@ if (!function_exists('formic_build_dark_settings')) {
 			'title_notab' => $titleNoTab,
 			'title_text' => $titleText,
 			'toast_error_bg' => '#2c1618',
-			'toast_error_border' => formic_color_rgba($danger, 0.42),
+			'toast_error_border' => $danger === '#dc4446' ? '#5b2526' : formic_color_rgba($danger, 0.42),
 			'toast_error_text' => $danger,
 			'toast_success_bg' => '#162312',
-			'toast_success_border' => formic_color_rgba($success, 0.36),
-			'toast_success_text' => '#8fd460',
+			'toast_success_border' => $success === '#49aa19' ? '#274916' : formic_color_rgba($success, 0.36),
+			'toast_success_text' => $success,
 			'toast_warning_bg' => '#2b2111',
-			'toast_warning_border' => formic_color_rgba($warning, 0.36),
-			'toast_warning_text' => $warning === '#d89614' ? '#f3cc62' : $warning,
+			'toast_warning_border' => $warning === '#d89614' ? '#594214' : formic_color_rgba($warning, 0.36),
+			'toast_warning_text' => $warning,
 			'topmenu' => $topmenu,
 			'warning' => $warning,
 			'workspace' => $surface,
@@ -403,7 +404,7 @@ if (!function_exists('formic_build_css_variables')) {
 	{
 		// Ant Design keeps white labels on its blue primary buttons in both states.
 		// Preserve the automatic contrast fallback for custom button colors.
-		if ($settings['action'] !== '#1677ff' || $settings['action_text'] !== '#ffffff') {
+		if (!in_array($settings['action'], array('#1677ff', '#1668dc'), true) || $settings['action_text'] !== '#ffffff') {
 			$settings['action_text'] = formic_readable_text($settings['action'], $settings['action_text']);
 		}
 		$hoverText = $settings['action_hover_text'] ?? $settings['action_text'];
@@ -414,12 +415,26 @@ if (!function_exists('formic_build_css_variables')) {
 		}
 		$delete = $settings['delete'] ?? $settings['danger'];
 		$deleteHover = $settings['delete_hover'] ?? $settings['danger_hover'];
+		// Preserve the built-in danger pair, including white text on hover.
+		if (!in_array($delete, array('#ff4d4f', '#dc4446'), true) && formic_contrast($delete, '#fff') < 4.5) {
+			$delete = '#ad393a';
+		}
+		if (!in_array($deleteHover, array('#ff7875', '#e86e6b'), true) && formic_contrast($deleteHover, '#fff') < 4.5) {
+			$deleteHover = $delete;
+		}
 		$linkHsla = colorHexToHsl($settings['accent'], false, true);
+		$linkHover = $settings['accent_hover'];
+		if ($settings['accent'] === '#1677ff' && $linkHover === '#4096ff') {
+			$linkHover = '#69b1ff';
+		} elseif ($settings['accent'] === '#1668dc' && $linkHover === '#3c89e8') {
+			$linkHover = '#15417e';
+		}
 
 		return array(
 			'--formic-accent' => $settings['accent'],
 			'--formic-accent-hover' => $settings['accent_hover'],
-			'--formic-selected-link' => $settings['selected_link'] ?? 'initial',
+			'--formic-link-hover' => $linkHover,
+			'--formic-selected-link' => $settings['selected_link'] ?? $settings['accent'],
 			'--formic-accent-soft' => $settings['accent_soft'],
 			'--formic-accent-soft-hover' => $settings['accent_soft_hover'],
 			'--formic-action' => $settings['action'],
@@ -440,8 +455,8 @@ if (!function_exists('formic_build_css_variables')) {
 			'--colorbackgrey' => $settings['workspace_grey'],
 			'--formic-text' => $settings['text'],
 			'--formic-muted' => $settings['muted'],
-			'--formic-delete' => formic_contrast($delete, '#fff') >= 4.5 ? $delete : '#cf1322',
-			'--formic-delete-hover' => formic_contrast($deleteHover, '#fff') >= 4.5 ? $deleteHover : '#a61d24',
+			'--formic-delete' => $delete,
+			'--formic-delete-hover' => $deleteHover,
 			'--formic-danger' => $settings['danger'],
 			'--formic-danger-bg' => $settings['danger_bg'],
 			'--formic-danger-hover' => $settings['danger_hover'],
@@ -506,7 +521,7 @@ if (!function_exists('formic_build_css_variables')) {
 			'--colortexttitlenotab' => $settings['title_notab'],
 			'--colortexttitlenotab2' => $settings['title_notab'],
 			'--colortexttitle' => formic_color_rgba($settings['title_text'], 0.90),
-			'--colortexttitlelink' => formic_color_rgba($settings['title_link'], 0.90),
+			'--colortexttitlelink' => $settings['title_link'],
 			'--colortext' => $settings['text'],
 			'--colortextlink' => $settings['accent'],
 			'--colortextlink-h' => (string) $linkHsla['h'],

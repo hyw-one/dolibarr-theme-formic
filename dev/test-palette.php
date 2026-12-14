@@ -29,7 +29,7 @@ foreach (['shell' => '#000000', 'surface' => '#141414', 'checked' => '#15325b', 
 		throw new RuntimeException('Unexpected dark theme value for '.$key);
 	}
 }
-foreach (['accent_hover' => 'surface', 'selected_link' => 'checked', 'action_text' => 'action'] as $fg => $bg) {
+foreach (['accent_hover' => 'surface', 'action_text' => 'action'] as $fg => $bg) {
 	if (formic_contrast($defaults[$fg], $defaults[$bg]) < 4.5) {
 		throw new RuntimeException('Insufficient contrast for '.$fg.' on '.$bg);
 	}
@@ -37,6 +37,21 @@ foreach (['accent_hover' => 'surface', 'selected_link' => 'checked', 'action_tex
 
 foreach ([[$light, '#1677ff', '#4096ff'], [$defaults, '#1668dc', '#3c89e8']] as [$settings, $base, $hover]) {
 	$css = formic_build_css_variables($settings);
+	if ($settings['accent'] !== $base || $settings['accent_hover'] !== $hover || $css['--formic-selected-link'] !== $base) {
+		throw new RuntimeException('Default navigation and selected links must follow the Ant Design palette');
+	}
+	$dark = $settings === $defaults;
+	if ($css['--formic-link-hover'] !== ($dark ? '#15417e' : '#69b1ff') || $css['--formic-status-success-text'] !== ($dark ? '#49aa19' : '#52c41a')) {
+		throw new RuntimeException('Default link hover or success text changed');
+	}
+	foreach (['success' => $dark ? '#49aa19' : '#52c41a', 'error' => $dark ? '#dc4446' : '#ff4d4f', 'warning' => $dark ? '#d89614' : '#faad14'] as $status => $color) {
+		if ($settings['toast_'.$status.'_text'] !== $color) {
+			throw new RuntimeException('Unexpected default '.$status.' text');
+		}
+	}
+	if ($css['--formic-delete'] !== $settings['danger'] || $css['--formic-delete-hover'] !== ($dark ? '#e86e6b' : '#ff7875')) {
+		throw new RuntimeException('Default danger button colors changed');
+	}
 	if ($css['--formic-action'] !== $base || $css['--formic-action-hover'] !== $hover
 		|| $css['--formic-action-text'] !== '#ffffff' || $css['--textbutaction'] !== '#ffffff'
 		|| $css['--formic-action-hover-text'] !== '#ffffff') {

@@ -77,22 +77,22 @@ body#mainbody .badge-dot.badge-status9 {
 body#mainbody .badge-dot.badge-status1,
 body#mainbody .badge-dot.badge-status1b,
 body#mainbody .badge-dot.badge-status3 {
-	background: rgba(255, 211, 138, 0.32) !important;
-	border: 1px solid rgba(255, 211, 138, 0.46) !important;
+	background: var(--formic-toast-warning-bg) !important;
+	border: 1px solid var(--formic-toast-warning-border) !important;
 }
 
 body#mainbody .badge-dot.badge-status4,
 body#mainbody .badge-dot.badge-status4b,
 body#mainbody .badge-dot.badge-status7,
 body#mainbody .badge-dot.badge-status11 {
-	background: rgba(48, 209, 88, 0.32) !important;
-	border: 1px solid rgba(48, 209, 88, 0.48) !important;
+	background: var(--formic-toast-success-bg) !important;
+	border: 1px solid var(--formic-toast-success-border) !important;
 }
 
 body#mainbody .badge-dot.badge-status8,
 body#mainbody .badge-dot.badge-status10 {
-	background: rgba(255, 180, 180, 0.3) !important;
-	border: 1px solid rgba(255, 180, 180, 0.44) !important;
+	background: var(--formic-toast-error-bg) !important;
+	border: 1px solid var(--formic-toast-error-border) !important;
 }
 
 body#mainbody .badge .fa,
@@ -104,30 +104,31 @@ body#mainbody .badgeneutral .fa {
 	vertical-align: -1px;
 }
 
-/* The same status codes have different meanings in other modules and linked tables. */
+/* Ant Design preset tags use shades 1, 3 and 7 for fill, border and text.
+   The same status codes have different meanings in other modules and linked tables. */
 @supports (color: light-dark(white, black)) {
 	:root {
 		--formic-tag-neutral-bg: light-dark(#fafafa, #262626);
-		--formic-tag-neutral-line: light-dark(#d9d9d9, #595959);
-		--formic-tag-neutral-text: light-dark(#595959, #d9d9d9);
+		--formic-tag-neutral-line: light-dark(#d9d9d9, #424242);
+		--formic-tag-neutral-text: var(--formic-text);
 	}
 
 	body.mod-order .badge-status1 {
-		--order-fill: light-dark(#e6fffb, #112f2c);
-		--order-line: light-dark(#87e8de, #206d64);
-		--order-text: light-dark(#145a55, #5cdbd3);
+		--order-fill: light-dark(#e6fffb, #112123);
+		--order-line: light-dark(#87e8de, #144848);
+		--order-text: light-dark(#08979c, #33bcb7);
 	}
 
 	body.mod-order .badge-status4 {
-		--order-fill: light-dark(#e6f4ff, #112545);
-		--order-line: light-dark(#91caff, #1554ad);
-		--order-text: light-dark(#094cb1, #91caff);
+		--order-fill: light-dark(#e6f4ff, #111a2c);
+		--order-line: light-dark(#91caff, #15325b);
+		--order-text: light-dark(#0958d9, #3c89e8);
 	}
 
 	body.mod-order .badge-status6 {
 		--order-fill: light-dark(#f6ffed, #162312);
-		--order-line: light-dark(#b7eb8f, #306317);
-		--order-text: light-dark(#25651b, #95de64);
+		--order-line: light-dark(#b7eb8f, #274916);
+		--order-text: light-dark(#389e0d, #6abe39);
 	}
 
 	body#mainbody.mod-order:not([class*="colorblind-"]) :is(.page-list .row-with-select > td, .page-card .statusref) > .badge-status:is(.badge-status0, .badge-status1, .badge-status4, .badge-status6, .badge-status9):not(.badge-dot, :empty) {

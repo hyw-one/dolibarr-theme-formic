@@ -150,15 +150,23 @@ async function test(browser) {
 	await page.mouse.move(0, 0);
 	for (const mode of ['light', 'dark']) {
 		await scheme(mode);
-		await checkContrast(rows.locator('.badge-status'), 5);
+		await checkContrast(rows.locator('.badge-status0, .badge-status9'), 2);
+		// Ant Design preset tags use shade 7, not a custom contrast-adjusted foreground.
+		for (const [code, light, dark] of [
+			[1, 'rgb(8, 151, 156)', 'rgb(51, 188, 183)'],
+			[4, 'rgb(9, 88, 217)', 'rgb(60, 137, 232)'],
+			[6, 'rgb(56, 158, 13)', 'rgb(106, 190, 57)'],
+		]) {
+			assert.equal(await css(rows.locator('.badge-status' + code).first(), 'color'), mode === 'light' ? light : dark);
+		}
 		const tags = await rows.locator('.badge-status').evaluateAll(tags => tags.map(tag => getComputedStyle(tag).backgroundColor));
 		assert.equal(new Set(tags).size, 4, 'Order stages must remain distinguishable');
 		await checkContrast(rows.locator('td.right'), 5);
 		const colors = await page.locator('#bank-test td').evaluateAll(cells => cells.map(el => getComputedStyle(el).color));
 		assert.notEqual(colors[0], colors[1], 'Error cell lost its color');
 		const selected = await rows.first().locator('td.right').evaluate(el => getComputedStyle(el).backgroundColor);
-		assert.equal(selected, mode === 'light' ? 'rgb(230, 244, 255)' : 'rgb(19, 54, 91)');
-		if (mode === 'dark') await checkContrast(rows.first().locator('a[href*="/commande/card.php"]').first(), 1);
+		assert.equal(selected, mode === 'light' ? 'rgb(230, 244, 255)' : 'rgb(21, 50, 91)');
+		assert.equal(await css(rows.first().locator('a[href*="/commande/card.php"]').first(), 'color'), mode === 'dark' ? primaryBlue : 'rgb(22, 119, 255)');
 	}
 	await boxes.nth(2).click({modifiers: ['Shift']});
 	await page.waitForFunction(() => document.querySelectorAll('input.checkforselect:checked').length === 3 &&
@@ -193,7 +201,14 @@ async function test(browser) {
 	assert.equal(await page.locator('.tabsAction .formic-primary[href*="action=validate"]').count(), 1);
 	for (const mode of [0, 2]) {
 		await go(validated, mode);
-		await checkContrast(page.locator('.butActionDelete:visible'), 2);
+		const deletes = page.locator('.butActionDelete:visible');
+		assert.ok(await deletes.count() >= 2);
+		for (const button of await deletes.all()) {
+			const danger = mode === 2 ? 'rgb(220, 68, 70)' : 'rgb(255, 77, 79)';
+			assert.equal(await css(button, 'backgroundColor'), mode === 2 ? 'rgb(20, 20, 20)' : 'rgb(255, 255, 255)');
+			assert.equal(await css(button, 'borderTopColor'), danger);
+			assert.equal(await css(button, 'color'), danger);
+		}
 		const primary = page.locator('.tabsAction .formic-primary');
 		assert.equal(await primary.count(), 1);
 		assert.equal(await primary.evaluate(el => el.matches('.dropdown-toggle')), true);

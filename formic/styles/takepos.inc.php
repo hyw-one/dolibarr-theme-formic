@@ -416,7 +416,7 @@ body.bodytakepos .colorgreen,
 body.bodytakepos .order td,
 body:not(#mainbody) .colorgreen,
 body:not(#mainbody) .order td {
-	color: var(--formic-status-success-bg) !important;
+	color: var(--formic-status-success-text) !important;
 }
 
 body.bodytakepos :is(div.wrapper, div.wrapper2, .tab-category),
@@ -511,7 +511,7 @@ body.bodytakepos button.calcbutton3.poscolordelete,
 body:not(#mainbody) button.calcbutton2.poscolordelete,
 body:not(#mainbody) button.calcbutton3.poscolordelete {
 	background: var(--formic-danger-bg) !important;
-	border-color: rgba(215, 0, 21, 0.28) !important;
+	border-color: var(--formic-toast-error-border) !important;
 	color: var(--formic-danger) !important;
 }
 
@@ -824,7 +824,7 @@ body.takepossplitphp .headercontent {
 body.bodytakepos :is(div.wrapper, div.wrapper2):not(.divempty):hover,
 body.bodytakepos .tab-category:hover {
 	background: var(--formic-elevated) !important;
-	border-color: #4c5057 !important;
+	border-color: var(--formic-line) !important;
 }
 
 body.bodytakepos .catwatermark {
@@ -870,9 +870,9 @@ body:not(#mainbody) button.calcbutton3 {
 
 body.bodytakepos button.calcbutton2,
 body:not(#mainbody) button.calcbutton2 {
-	background: #17314f !important;
+	background: var(--formic-accent-soft) !important;
 	border-color: color-mix(in srgb, var(--formic-accent) 32%, transparent) !important;
-	color: #f5f5f7 !important;
+	color: var(--formic-text) !important;
 }
 
 body.bodytakepos button.calcbutton2.clicked,
@@ -884,14 +884,14 @@ body:not(#mainbody) button.calcbutton2.clicked {
 
 body.bodytakepos button.actionbutton,
 body:not(#mainbody) button.actionbutton {
-	background: #2f2f33 !important;
+	background: var(--formic-surface-alt) !important;
 	border-color: var(--formic-line-soft) !important;
 	color: var(--formic-text) !important;
 }
 
 body.bodytakepos button.productbutton,
 body:not(#mainbody) button.productbutton {
-	background: #2a2b2f !important;
+	background: var(--formic-surface-alt) !important;
 	border-color: var(--formic-line-soft) !important;
 	color: var(--formic-text) !important;
 }
@@ -928,29 +928,29 @@ body.bodytakepos button.calcbutton:hover,
 body.bodytakepos button.calcbutton3:hover,
 body:not(#mainbody) button.calcbutton:hover,
 body:not(#mainbody) button.calcbutton3:hover {
-	background: #303034 !important;
-	border-color: #4a4a4f !important;
+	background: var(--formic-surface-alt) !important;
+	border-color: var(--formic-line) !important;
 	color: var(--formic-text) !important;
 }
 
 body.bodytakepos button.calcbutton2:hover,
 body:not(#mainbody) button.calcbutton2:hover {
-	background: #204a78 !important;
+	background: var(--formic-accent-soft-hover) !important;
 	border-color: color-mix(in srgb, var(--formic-accent) 58%, transparent) !important;
 	color: #ffffff !important;
 }
 
 body.bodytakepos button.actionbutton:hover,
 body:not(#mainbody) button.actionbutton:hover {
-	background: #34363a !important;
-	border-color: #4c5057 !important;
+	background: var(--formic-neutral-hover-bg) !important;
+	border-color: var(--formic-line) !important;
 	color: var(--formic-text) !important;
 }
 
 body.bodytakepos button.productbutton:hover,
 body:not(#mainbody) button.productbutton:hover {
-	background: #34363a !important;
-	border-color: #4c5057 !important;
+	background: var(--formic-neutral-hover-bg) !important;
+	border-color: var(--formic-line) !important;
 	color: var(--formic-text) !important;
 }
 
@@ -958,8 +958,8 @@ body.bodytakepos button.block:hover,
 body.bodytakepos input:is([type="button"], [type="submit"]).takepospay:hover,
 body:not(#mainbody) button.item_value:hover,
 body:not(#mainbody) input.button.takepospay:hover {
-	background: #303034 !important;
-	border-color: #4a4a4f !important;
+	background: var(--formic-surface-alt) !important;
+	border-color: var(--formic-line) !important;
 	color: var(--formic-text) !important;
 }
 
@@ -971,8 +971,8 @@ body.bodytakepos button.calcbutton.poscolorblue:active,
 body.bodytakepos button.calcbutton3.poscolorblue:active,
 body:not(#mainbody) button.calcbutton.poscolorblue:active,
 body:not(#mainbody) button.calcbutton3.poscolorblue:active {
-	background: #0b8dff !important;
-	border-color: #64b5ff !important;
+	background: var(--formic-action) !important;
+	border-color: var(--formic-action) !important;
 	color: #ffffff !important;
 }
 

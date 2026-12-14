@@ -23,7 +23,7 @@ body.cke_editable,
 }
 
 body {
-	caret-color: #65a9f3;
+	caret-color: #1668dc;
 }
 
 ::selection {
@@ -32,12 +32,12 @@ body {
 }
 
 a {
-	color: #65a9f3;
+	color: #1668dc;
 }
 
 a:hover,
 a:focus {
-	color: #8dc5f8;
+	color: #15417e;
 }
 
 hr {
@@ -122,7 +122,7 @@ a.cke_colormore:hover,
 a.cke_colormore:focus {
 	background: #15325b !important;
 	border-color: rgba(22, 104, 220, 0.42) !important;
-	color: #65a9f3 !important;
+	color: #1668dc !important;
 	outline: none !important;
 }
 
@@ -142,7 +142,7 @@ a.cke_colormore:focus {
 .cke_menubutton:focus .cke_menubutton_icon,
 .cke_menubutton:active .cke_menubutton_icon {
 	background: #15325b !important;
-	color: #65a9f3 !important;
+	color: #1668dc !important;
 }
 
 .cke_menuseparator {
