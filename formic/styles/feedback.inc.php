@@ -37,12 +37,20 @@ body#mainbody .tooltipster-box {
 	color: #fff !important;
 }
 
+/* Rich HTML tooltips (badges, links, object cards) behave as elevated popovers. */
 body#mainbody div.ui-tooltip.mytooltip,
 body#mainbody div.ui-tooltip.mytooltip-hover-tooltip {
+	background: var(--formic-elevated) !important;
+	border: 1px solid var(--formic-line) !important;
+	border-radius: var(--formic-radius-lg) !important;
+	box-shadow: var(--formic-shadow-elevated) !important;
 	box-sizing: border-box !important;
+	color: var(--formic-text) !important;
+	filter: none !important;
 	max-width: min(550px, calc(100vw - 32px)) !important;
 	min-width: min(420px, calc(100vw - 32px)) !important;
 	overflow-wrap: anywhere;
+	padding: 12px 16px !important;
 	white-space: normal !important;
 	width: auto !important;
 }

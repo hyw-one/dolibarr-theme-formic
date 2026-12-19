@@ -2797,10 +2797,10 @@ body#mainbody .login_block.usedropdown :is(.userimg.atoplogin span.userphoto, .u
 
 div.ui-tooltip.mytooltip,
 div.ui-tooltip.mytooltip-hover-tooltip {
-	background: var(--formic-surface) !important;
+	background: var(--formic-elevated) !important;
 	border: 1px solid var(--formic-line) !important;
 	color: var(--formic-text) !important;
-	box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45) !important;
+	box-shadow: var(--formic-shadow-elevated) !important;
 	filter: none !important;
 }
 

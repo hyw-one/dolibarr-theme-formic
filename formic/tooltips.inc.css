@@ -8,12 +8,12 @@ this allow first child tooltip
 **/
 div.ui-tooltip.mytooltip-hover-tooltip {
 	z-index: 999999;
-	background: rgba(0, 0, 0, 0.85);
-	color: #fff;
-	border: none;
-	padding: 6px 10px;
-	border-radius: var(--formic-radius);
-	box-shadow: var(--formic-shadow-menu);
+	background: var(--formic-elevated);
+	color: var(--formic-text);
+	border: 1px solid var(--formic-line);
+	padding: 12px 16px;
+	border-radius: var(--formic-radius-lg);
+	box-shadow: var(--formic-shadow-elevated);
 	margin: 2px;
 	font-stretch: condensed;
 	line-height: 1.6em;

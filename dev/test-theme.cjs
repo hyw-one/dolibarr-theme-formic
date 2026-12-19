@@ -267,6 +267,21 @@ async function test(browser) {
 	}
 	console.log('Commercial overview counts, more links and status dots passed');
 
+	// Rich hover tooltips contain status badges and links and must stay readable on an elevated popover.
+	await go('/expedition/list.php?leftmenu=sendings');
+	const shipmentLink = page.locator('table.liste a[href*="/expedition/card.php"]').first();
+	for (const mode of ['light', 'dark']) {
+		await scheme(mode);
+		await page.mouse.move(0, 0);
+		await shipmentLink.hover();
+		const tooltip = page.locator('div.ui-tooltip.mytooltip').first();
+		await tooltip.waitFor({state: 'visible', timeout: 5000});
+		assert.equal(await css(tooltip, 'backgroundColor'), mode === 'light' ? 'rgb(255, 255, 255)' : 'rgb(31, 31, 31)');
+		await checkContrast(tooltip.locator('.badge-status'), 1);
+	}
+	await page.mouse.move(0, 0);
+	console.log('Rich tooltip popover and badge contrast passed');
+
 	await scheme('light');
 	await go('/commande/index.php?mainmenu=commercial');
 	await page.waitForFunction(() => window.Chart?.getChart('canvas_idgraphstatus'));
